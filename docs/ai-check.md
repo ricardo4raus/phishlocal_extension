@@ -255,7 +255,9 @@ reasons in German, 1.9 s, so it stays). Nothing is sent on its own:
      text cannot hold, so the link and address patterns below still see whole words
      ("hans.muster@…" goes as one address), and then becomes "[name]". The names: the one after a greeting in the six
      languages ("Dear Anna Muster", "Guten Tag Frau Muster", "Grüezi Anna"; "Dear Customer"
-     stays, it is evidence; a brand after a greeting is removed too), and Nano's names and their
+     stays, it is evidence; a brand after a greeting is removed too; the name must begin on the
+     greeting's line, and a word that starts a sentence is none: "Hello,⏎⏎Your statement" and
+     "Hello, Your statement" keep "Your", found in Chrome on 28 Nov 2026), and Nano's names and their
      parts (split at spaces and hyphens). They match in any case ("ANNA", "STRAUẞ" for
      "Strauß"), except that a single word written all in lower case counts only inside a host,
      an address or a link ("muster-family.example"), and there only from 3 letters, so a name

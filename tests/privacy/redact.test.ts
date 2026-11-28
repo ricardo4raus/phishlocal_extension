@@ -117,8 +117,22 @@ describe('greetingNames', () => {
     'Hallo Kunde,',
     'Hello there',
     'This is fine',
-  ])('finds no name in "%s"', (text) => {
+    // Found in Chrome on 28 Nov 2026 (the monthly statement sample): the next line's first word.
+    'Hello,\n\nYour monthly statement is ready.',
+    'Hallo\nIhre Rechnung ist da.',
+    'Bonjour,\r\nVotre compte',
+    'Hello, Your monthly statement is ready.',
+    'Liebe Kundin, vielen Dank',
+  ])('finds no name in %j', (text) => {
     expect(greetingNames(text)).toEqual([]);
+  });
+
+  it.each([
+    ['Dear Anna\nMuster,', 'Anna Muster'],
+    ['Hello Anna,\n\nYour statement is ready.', 'Anna'],
+    ['Dear Mr\nSmith', 'Smith'],
+  ])('keeps a name begun on the greeting line in %j', (text, name) => {
+    expect(greetingNames(text)).toEqual([name]);
   });
 });
 

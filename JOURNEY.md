@@ -1258,3 +1258,7 @@ _To fill in near the submission._
   forward slashes, checked entry by entry, and published as a draft first. The release steps
   are now in the README ("Releasing"), with the `tar.exe` command and a check for backslashes,
   so the next zip is made the same way.
+- Also from the 0.1.2 test: at privacy level High, the monthly statement sample showed "Your"
+  removed as a name. Not Gemini Nano: the greeting rule read "Hello,⏎⏎Your monthly statement"
+  as "Hello, Your", because the filter joins all whitespace first. A name must now begin on the
+  greeting's line, and words that start a sentence ("Your", "Ihre", "Votre" …) are none.

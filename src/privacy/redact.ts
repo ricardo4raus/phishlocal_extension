@@ -225,22 +225,76 @@ const isGreetingWord = (word: string): boolean => GREETING_WORDS.has(word.toLowe
 
 const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
+/**
+ * A greeting and up to four capitalized words after it. The first word must be on the greeting's
+ * line: "Hello,⏎⏎Your statement is ready" has no name ("Your" starts the next sentence; found in
+ * Chrome on 28 Nov 2026). A name already begun may go on across one line break, as in a
+ * hard-wrapped "Dear Anna⏎Muster".
+ */
+const NAME_WORD = String.raw`\p{Lu}[\p{L}'-]*\.?`;
 const GREETING = new RegExp(
-  String.raw`(?<![\p{L}\p{N}])(?:${GREETINGS.map(greetingPattern).join('|')})((?:,? \p{Lu}[\p{L}'-]*\.?){1,4})`,
+  String.raw`(?<![\p{L}\p{N}])(?:${GREETINGS.map(greetingPattern).join('|')})(,? ${NAME_WORD}(?:,? ?\n? ?${NAME_WORD}){0,3})`,
   'gu',
 );
+
+/** The text normalized line by line (see normalizeText), keeping the line breaks. */
+const normalizeLines = (text: string): string =>
+  text
+    .split(/\r\n|[\n\r\u2028\u2029]/)
+    .map((line) => normalizeText(line))
+    .join('\n');
+
+/** Words that start a sentence after a greeting ("Hello, Your statement…"): no name. */
+const SENTENCE_STARTS = new Set([
+  'your',
+  'you',
+  'we',
+  'our',
+  'this',
+  'thank',
+  'thanks',
+  'please',
+  'ihr',
+  'ihre',
+  'sie',
+  'wir',
+  'unser',
+  'unsere',
+  'danke',
+  'bitte',
+  'votre',
+  'vos',
+  'vous',
+  'nous',
+  'notre',
+  'merci',
+  'usted',
+  'nuestro',
+  'nuestra',
+  'gracias',
+  'vostro',
+  'vostra',
+  'grazie',
+  'você',
+  'nosso',
+  'nossa',
+  'obrigado',
+  'obrigada',
+]);
 
 /**
  * The names right after a greeting ("Hallo Anna Muster," gives "Anna Muster"). Titles, generic
  * words ("Dear Customer") and greeting words ("Hello Dear Customer") are skipped, so they stay as
- * evidence. A brand after a greeting ("Dear Lumora Bank Customer") is taken as a name: removing a
- * brand costs evidence, keeping a name would cost privacy (a person's domain can hold their name).
+ * evidence; a word that starts a sentence ("Hello, Your …") ends the search. A brand after a
+ * greeting ("Dear Lumora Bank Customer") is taken as a name: removing a brand costs evidence,
+ * keeping a name would cost privacy (a person's domain can hold their name).
  */
 export function greetingNames(text: string): string[] {
   const names: string[] = [];
-  for (const [, words = ''] of normalizeText(text).matchAll(GREETING)) {
+  for (const [, words = ''] of normalizeLines(text).matchAll(GREETING)) {
     const name: string[] = [];
-    for (const [index, word] of words.replace(/^,/, '').trim().split(' ').entries()) {
+    for (const [index, word] of words.replace(/^,/, '').trim().split(/\s+/).entries()) {
+      if (index === 0 && SENTENCE_STARTS.has(word.toLowerCase())) break;
       const bare = word.replace(/\.$/, '');
       // A greeting word counts only right after the greeting ("Hello Dear Customer"); later it can
       // be a surname ("Dear Mr Gentile", "Dear Anna Morgen"; found in review round 3).
