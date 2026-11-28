@@ -110,6 +110,12 @@ const visible = (text: string): string =>
     .replace(/\u3002/g, '.')
     .replace(/\s+/g, ' ');
 
+/**
+ * A phone number whose country code is glued to a link; its 8 digits alone are too short for
+ * the phone pattern, so they stay only if the link took the "+1" (found by the monkey test).
+ */
+const GLUED_PHONE = 'https://evil.example/x+1 86429753';
+
 /** A string the model might answer with: valid JSON, broken JSON, fenced, or junk. */
 function randomAnswer(rng: Rng, known: string): string {
   const aiText = (): string => {
@@ -120,7 +126,7 @@ function randomAnswer(rng: Rng, known: string): string {
         'www.evil.example',
         'call +1 555 123 4567',
         // A country code glued to a link, the rest too short alone (found by the monkey test).
-        'https://evil.example/x+1 55512345',
+        GLUED_PHONE,
         `+1${rng.pick(SPLITTERS)}555${rng.pick(SPLITTERS)}1234567`,
         `${String.fromCodePoint(0xff0b, 0xff11)} 555 123 4567`,
         `https://${rng.pick(SPLITTERS)}evil.example/x`,
@@ -211,6 +217,10 @@ describe('monkey: AI answer reader', () => {
         const seen = visible(text);
         expect(seen, where).not.toMatch(FULL_URL);
         expect(plantedPhoneShown(seen), `phone ${where}`).toBe(false);
+        // Only while every copy of the glued shape is intact: the random damage below can cut a
+        // "+1" off, and 8 digits alone stay readable by design.
+        const intact = answer.split(GLUED_PHONE).length === answer.split('86429753').length;
+        expect(!intact || !seen.includes('86429753'), `glued phone ${where}`).toBe(true);
         // The known address may stay, also cut short at the end of a long text. (Before
         // visible(): NFKC turns the "…" into "...".)
         const cutKnown = /(\S+)…$/.exec(text)?.[1];

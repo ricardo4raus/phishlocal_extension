@@ -22,10 +22,12 @@ export const PHONE_NUMBER = new RegExp(String.raw`\+?\p{Nd}[\p{Nd}${GROUPING}]{7
  * the "+45" goes with the number. Without that, the link took "+45" with it and left 8 digits,
  * too short for the pattern (found by the monkey test, 28 Nov 2026). Nothing of the link escapes:
  * it could not go on past that space anyway. When another pattern takes the digits instead (an
- * address: "…/x+45 12345678@mail.example"), the country code alone stays readable: at most 4
- * characters, no personal data. Guessing which pattern takes the digits let 8 digits through
+ * address: "…/x+45 12345678@mail.example"), at most the country code is added to what stays
+ * readable: no personal data. Guessing which pattern takes the digits let 8 digits through
  * ("…/x+1 55512345.com="; review and monkey test), so the rule stays this simple. A date after
- * a glued "UTC+1" reads as a number and goes too: the safe side.
+ * a glued "UTC+1" reads as a number and goes too: the safe side. Digits glued to the link
+ * without "+" ("…/1 55512345") still go with the link: ending it before them would let path
+ * digits through before a date ("…/report/2026 19.11.2026"); such a number stays a known gap.
  */
 export const LINK_END = String.raw`(?=\+\p{Nd}{1,3} \p{Nd}[\p{Nd}${GROUPING}]{6,}\p{Nd}|\s|$)`;
 
