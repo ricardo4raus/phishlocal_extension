@@ -14,10 +14,11 @@ Built for the Firebase #BuildHybridAI hackathon. **Status:** feature complete, v
 ([releases](https://github.com/ricardo4raus/phishlocal_extension/releases)).
 
 - **Private by default:** every email is checked by Gemini Nano in Chrome, through Firebase AI
-  Logic. Nothing leaves the device.
+  Logic. No email content leaves the device.
 - **Cloud only with consent:** a deep check in the cloud on request, after a privacy filter on the
   device removed personal data, and after the user saw exactly what goes.
-- **Explains every red flag** in plain words, in six languages, and still works offline.
+- **Explains every red flag** in plain words, in six languages; the on-device check needs no
+  network.
 
 ## Try it (for judges)
 
@@ -73,6 +74,7 @@ Rule checks: plain TypeScript, no network            ─► red flags
 Gemini Nano on the device                            ─► verdict, reasons, advice
 (Firebase AI Logic, ONLY_ON_DEVICE)
   │  only on request, with the user's consent for this email
+  │  (also offered when Gemini Nano is missing or gave no answer)
   ▼
 Privacy filter on the device ─► user sees the exact data ─► click on "Send to the cloud"
   │
@@ -86,7 +88,8 @@ Gemini in the cloud (Firebase AI Logic)              ─► second verdict
    lookalike domains, forged senders and pressure phrases ([`docs/rules.md`](docs/rules.md)).
 3. **AI on the device:** Gemini Nano gets the email and the rule findings as escaped data and
    answers in a fixed JSON schema. The rules are the verdict's lower limit, so an email that talks
-   the AI into "safe" still shows as dangerous ([`docs/ai-check.md`](docs/ai-check.md)).
+   the AI into "safe" still shows at least what the rules found
+   ([`docs/ai-check.md`](docs/ai-check.md)).
 4. **Deep check (optional):** only on request. The privacy filter removes personal data on the
    device, the panel shows exactly what will be sent, and only "Send to the cloud" sends it.
 
@@ -95,12 +98,12 @@ Gemini in the cloud (Firebase AI Logic)              ─► second verdict
 Every prompt goes through the Firebase AI Logic SDK (`firebase/ai`, Gemini Developer API as the
 cloud backend), in [`src/ai.ts`](src/ai.ts):
 
-| Task                                 | Where it runs                    | SDK call                                                                                                |
-| ------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| AI check of every email              | Gemini Nano, on the device       | `getGenerativeModel` with `InferenceMode.ONLY_ON_DEVICE`, `generateContentStream`, `responseConstraint` |
-| Finding names of people (level High) | Gemini Nano, on the device       | `ONLY_ON_DEVICE`, `generateContent`, `responseConstraint`                                               |
-| Deep check                           | Gemini in the cloud (Flash-Lite) | cloud model with `systemInstruction` and `responseJsonSchema`, `generateContent`                        |
-| Test prompt (developer builds only)  | on the device, cloud as fallback | `InferenceMode.PREFER_ON_DEVICE`; the panel shows `response.inferenceSource`                            |
+| Task                                 | Where it runs                               | SDK call                                                                                                        |
+| ------------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| AI check of every email              | Gemini Nano, on the device                  | `getGenerativeModel` with `InferenceMode.ONLY_ON_DEVICE`, `generateContentStream`, `responseConstraint`         |
+| Finding names of people (level High) | Gemini Nano, on the device                  | `ONLY_ON_DEVICE`, `generateContent`, `responseConstraint`                                                       |
+| Deep check                           | Gemini in the cloud (Flash-Lite by default) | cloud model with `systemInstruction` and `responseJsonSchema`, `generateContent`                                |
+| Test prompt (developer builds only)  | on the device, cloud as fallback            | `InferenceMode.PREFER_ON_DEVICE` (or `ONLY_IN_CLOUD` with a switch); the panel shows `response.inferenceSource` |
 
 Why not `PREFER_ON_DEVICE` for real emails: it falls back to the cloud silently when the model
 is missing, and the SDK even sends `ONLY_ON_DEVICE` requests to the cloud when Chrome's Prompt
@@ -110,7 +113,7 @@ build proves that the check never reaches the cloud without it. The cloud is a s
 explicit step.
 
 Before the first check, the panel loads (or, on a click, downloads) Gemini Nano with Chrome's
-Prompt API directly, so the check itself never waits for a model load inside its time limit.
+Prompt API directly, so a model load does not count against the check's time limit.
 
 The other Firebase parts:
 
@@ -137,9 +140,9 @@ The other Firebase parts:
   Links keep their real targets from the copied formatting. Five made-up sample emails are there
   too, for a try without phishing at hand.
 - **Sender checks from the headers:** for Gmail automatically; for other mail apps, paste the
-  raw source ("View source") and PhishLocal also reads the headers: whether SPF, DKIM and DMARC passed, and where
-  replies go. A forged sender whose domain says "not from us" (DMARC failed) is flagged as
-  danger.
+  raw source ("View source") and PhishLocal also reads the headers: whether SPF, DKIM and DMARC
+  passed, and where replies go. A forged sender whose domain says "not from us" (DMARC failed)
+  is flagged as danger.
 - **Red flags without AI:** rule checks list what is suspicious and why, in one sentence each.
   Dangerous links, link text that names a different domain than the real target, lookalike
   domains such as `paypa1.com`, a sender name that claims another domain or brand, invisible
@@ -147,9 +150,10 @@ The other Firebase parts:
   Italian and Portuguese.
   All rules: [`docs/rules.md`](docs/rules.md).
 - **AI verdict, on the device:** Gemini Nano rates every shown email (safe, suspicious,
-  dangerous) with up to five reasons and one piece of advice, in the panel's language. The rule checks
-  are its lower limit, so an email that talks the AI into "safe" still shows as dangerous. How it
-  works and how it resists prompt injection: [`docs/ai-check.md`](docs/ai-check.md).
+  dangerous) with up to five reasons and one piece of advice, in the panel's language. The rule
+  checks are its lower limit, so an email that talks the AI into "safe" still shows at least
+  what the rules found. How it works and how it resists prompt injection:
+  [`docs/ai-check.md`](docs/ai-check.md).
 - **Traffic light at the top:** green, yellow or red, each with its own symbol and word. It stays
   grey ("Checking…") until the AI has answered. When the rules found a red flag and the AI takes
   longer than 10 s, or Chrome is still loading the model, the rules' verdict shows meanwhile.
@@ -169,9 +173,11 @@ The other Firebase parts:
   model when it opens, shows its state in the top bar ("On-device AI ready"), and says in every
   result where the check ran.
 - **Tuned on a test set:** 53 emails in six languages, kept outside the repo: 23 phishing (from
-  a public phishing corpus, a phishing simulation, and made-up ones) and 30 real emails from the
-  developer's mailbox. PhishLocal found 22 of the 23 phishing emails and raised 2 false alarms
-  on the 30 real ones, with a median AI time of 4.5 s per email on the developer's machine.
+  a public phishing corpus, a phishing simulation, and made-up ones) and 30 real ones (28 from
+  the developer's mailbox, 2 made up). PhishLocal found 22 of the 23 phishing emails and raised
+  2 false alarms on the 30 real ones, with a median AI time of 4.5 s per email on the
+  developer's machine. The rules were tuned on the same set, so these numbers are optimistic for
+  new emails.
   Details: [`docs/test-results.md`](docs/test-results.md).
 - **Settings without a new release:** Firebase Remote Config sets the cloud model (from an
   allow-list), the time limits and extra guidance for the AI, all checked on arrival and with
@@ -227,7 +233,8 @@ The other Firebase parts:
   (and Japanese); Italian and Portuguese answers are experimental, and the panel says so. No
   translation has been checked by a native speaker yet.
 - **Not a guarantee:** one phishing email of the test set was still missed, and a check can end
-  without an AI answer (then the panel says "Not checked by AI", never "safe").
+  without an AI answer (2 of 53 in the last test run). Then the panel shows the rules' verdict or
+  "Not checked by AI", never "safe".
 
 ## Setup
 
@@ -360,10 +367,11 @@ is sent anywhere, and release builds do not contain the page.
 ## How it was built
 
 Built during the hackathon: the first commit is from 14 Nov 2026, and the git history shows every
-step since. Written with Claude Code as an AI coding assistant: each task started with a short
-plan, then small commits on a feature branch, a pull request with a review, and a merge commit.
-Runtime dependencies: the Firebase JS SDK, parse5 (HTML), postal-mime (raw emails) and tldts
-(Public Suffix List). How the project was built, and why: [`JOURNEY.md`](JOURNEY.md). Plan:
+step since. Written with Claude Code as an AI coding assistant: after the first setup commit,
+each task started with a short plan, then small commits on a feature branch, a pull request with
+a review, and a merge commit. Runtime dependencies: the Firebase JS SDK, parse5 (HTML),
+postal-mime (raw emails) and tldts (Public Suffix List). How the project was built, and why:
+[`JOURNEY.md`](JOURNEY.md). Plan:
 [`TIMETABLE.md`](TIMETABLE.md).
 
 ## License
