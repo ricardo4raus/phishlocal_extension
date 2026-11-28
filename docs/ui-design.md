@@ -291,7 +291,11 @@ Define these as custom properties on `:root`, with the dark values under
 **Type:** 12 / 13 / 14 (body) / 15 / 18 px, line height 1.45; weights 400, 600 and 700 only.
 Line heights on the 4 px grid: 16 / 18 / 20 / 22 / 24 px. Hierarchy by weight and colour
 before size. **Space:** 4 / 8 / 12 / 16 / 24 px. **Radii:** one scale, inner smaller than
-outer: cards 12 px, buttons and boxes 8 px, chips 6 px, pills and badges round. **Buttons:**
+outer: cards 18 px, buttons and boxes 12 px, chips 6 px, pills and badges round. Cards, buttons
+and boxes have continuous corners (`corner-shape: squircle`, Chrome 139+, decided 28 Nov 2026):
+the curve tightens gradually instead of a quarter circle meeting the straight edge. Their radii
+are 1.5 times the old round 12 and 8 px, because a squircle looks tighter than a circle of the
+same radius. Chips, pills, badges and circles keep round corners. **Buttons:**
 40 px high (44 px for Send and Cancel), one filled button per screen at most, hierarchy filled →
 outlined → plain text, a visible `:focus-visible` ring. **Boxes:** a card only around a thing
 that stands on its own (the verdict, a list, the consent); everything else is grouped by

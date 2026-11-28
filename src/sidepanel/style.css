@@ -85,9 +85,15 @@
     --space-4: 16px;
     --space-5: 24px;
 
-    /* Shape: inner radii smaller than outer. */
-    --radius-card: 12px;
-    --radius-box: 8px;
+    /* Shape: inner radii smaller than outer. Cards and boxes have continuous corners (a
+       superellipse, like Apple's): the curve starts earlier and tightens gradually instead of a
+       quarter circle meeting the straight edge. A squircle looks tighter than a circle of the
+       same radius, so their radii are 1.5 times the old round ones (12 and 8 px; compared in
+       headless-Chrome screenshots, 28 Nov 2026). Pills, circles and chips stay round: a capsule
+       with squircle ends looks flattened, and at 6 px the shape makes no visible difference. */
+    --corner-shape: squircle;
+    --radius-card: 18px;
+    --radius-box: 12px;
     --radius-chip: 6px;
     --radius-pill: 999px;
     --control-height: 40px;
@@ -487,6 +493,7 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape);
   }
 
   .card--pad {
@@ -500,6 +507,7 @@
     align-items: flex-start;
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-box);
+    corner-shape: var(--corner-shape);
     background: var(--color-accent-tint);
     color: var(--color-accent-text);
     font-size: var(--text-s);
@@ -515,6 +523,7 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape);
   }
 
   .banner__icon {
@@ -570,6 +579,7 @@
     padding: 0 var(--space-4);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-box);
+    corner-shape: var(--corner-shape);
     background: var(--color-surface);
     color: var(--color-text);
     font-weight: 600;
@@ -644,6 +654,7 @@
     padding: 0 var(--space-3);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-box);
+    corner-shape: var(--corner-shape);
     background: var(--color-surface);
   }
 
@@ -684,6 +695,7 @@
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-box);
+    corner-shape: var(--corner-shape);
     background: var(--color-surface);
     resize: vertical;
   }
@@ -699,6 +711,7 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape);
   }
 
   .fold__summary {
@@ -807,6 +820,7 @@
     padding: 0 var(--space-2);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-box);
+    corner-shape: var(--corner-shape);
     background: var(--color-surface);
     color: var(--color-text-2);
   }
@@ -828,6 +842,7 @@
     padding: var(--space-1);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape);
     background: var(--color-surface);
     color: var(--color-text);
   }
@@ -872,6 +887,7 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape);
   }
 
   .strip__text {
@@ -947,6 +963,7 @@
     background: var(--color-surface);
     border: 1px solid var(--band-border);
     border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape);
     overflow: hidden;
   }
 
@@ -1075,6 +1092,7 @@
     gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-box);
+    corner-shape: var(--corner-shape);
     background: var(--color-surface-2);
   }
 
@@ -1376,6 +1394,7 @@
     border: 0;
     border-block-start: 1px solid var(--color-border);
     border-radius: 0 0 var(--radius-card) var(--radius-card);
+    corner-shape: var(--corner-shape);
   }
 
   .fold--inner > .fold__body {
@@ -1436,6 +1455,7 @@
     padding: var(--space-3);
     border: 2px solid var(--color-border);
     border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape);
     background: var(--color-surface);
     cursor: pointer;
   }
@@ -1536,6 +1556,7 @@
     overflow: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-box);
+    corner-shape: var(--corner-shape);
     background: var(--color-bg);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -1582,6 +1603,7 @@
     padding: var(--space-1) var(--space-2);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-box);
+    corner-shape: var(--corner-shape);
     background: var(--color-surface);
     color: var(--color-text);
     font-size: var(--text-xs);

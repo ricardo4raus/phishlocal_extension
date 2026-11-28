@@ -1242,3 +1242,9 @@ _To fill in near the submission._
   (never tested), "still shows as dangerous" (only at least what the rules found), all 30 real
   test emails "from the mailbox" (28 were), and test numbers without the note that the tuning
   used the same set.
+- Continuous corners, like Apple's: cards, buttons and boxes now use CSS `corner-shape:
+squircle` (Chrome 139+, which PhishLocal needs anyway for Gemini Nano). A quarter circle meets
+  the straight edge with a jump in curvature; a superellipse tightens gradually. At the same
+  radius a squircle looked tighter in the screenshots, so the radii went from 12 and 8 px to 18
+  and 12 px. Pills, badges, circles and chips stay round: a capsule with squircle ends looks
+  flattened, and at 6 px nothing changes. The keyboard focus ring follows the shape.
