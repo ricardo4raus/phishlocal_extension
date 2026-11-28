@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { isEmail } from '../src/email';
 import { readPaste } from '../src/paste/read-paste';
 import { SAMPLE_EMAILS } from '../src/paste/samples';
+import { overallRisk, ruleRisk } from '../src/ai/verdict';
+import { checkEmail } from '../src/rules';
+import { linksLeaveSender } from '../src/rules/links';
 
 /** Real brands that must not appear in samples (contest rule: no third-party trademarks). */
 const REAL_BRANDS = [
@@ -43,6 +46,16 @@ describe('sample emails', () => {
   it('include phishing and harmless examples', () => {
     expect(SAMPLE_EMAILS.some((sample) => sample.id.startsWith('phishing-'))).toBe(true);
     expect(SAMPLE_EMAILS.some((sample) => sample.id.startsWith('harmless-'))).toBe(true);
+  });
+
+  it('show the harmless statement as safe, whatever the AI says', () => {
+    // Found in Chrome on 28 Nov 2026: without headers, Gemini Nano called it "suspicious".
+    const email = READ.get('harmless-newsletter-en')!;
+    expect(email.headers?.auth?.dmarc).toBe('pass');
+    expect(linksLeaveSender(email)).toBe(false);
+    const rules = ruleRisk(checkEmail(email));
+    expect(rules).toBe('safe');
+    expect(overallRisk('suspicious', rules, { senderConfirmed: true })).toBe('safe');
   });
 
   describe.each(SAMPLE_EMAILS.map((sample) => [sample.id, sample] as const))(

@@ -14,7 +14,7 @@ import {
   type RedactedSpan,
   type Removed,
 } from '../../src/privacy/redact';
-import { parsePastedEmail } from '../../src/paste/parse-pasted-email';
+import { readPaste } from '../../src/paste/read-paste';
 import { SAMPLE_EMAILS } from '../../src/paste/samples';
 import { checkEmail, type Finding } from '../../src/rules';
 
@@ -148,10 +148,10 @@ describe('nameVariants', () => {
     expect(nameVariants(['Your', 'Ihre', 'Vous', 'Anna'])).toEqual(['Anna']);
   });
 
-  it('keeps "Your" in the monthly statement sample when Nano lists it', () => {
+  it('keeps "Your" in the monthly statement sample when Nano lists it', async () => {
     const sample = SAMPLE_EMAILS.find(({ id }) => id === 'harmless-newsletter-en');
     if (!sample) throw new Error('sample missing');
-    const statement = parsePastedEmail(sample.email);
+    const { email: statement } = await readPaste(sample.email);
     const data = cloudData(statement, checkEmail(statement), ['Your'], 'high');
     expect(data.removed.names).toBe(0);
     expect(data.json).toContain('Your November statement');
