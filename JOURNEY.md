@@ -1228,3 +1228,17 @@ _To fill in near the submission._
   one shared rule: a link ends before such a "+45" when a whole phone number follows. A first
   try for the reader removed numbers before links; the review showed that this let a crafted
   link like "a123456789://evil.example/path" keep its path, so it went back.
+
+### Sat 28 Nov 2026
+
+- Version 0.1.1 (PR #46) with the phone-number fix, published as a GitHub release; the judges'
+  instructions point to the latest release.
+- README finished for the judges: a flow diagram, a table of every Firebase AI Logic call with
+  its inference mode, why real emails never use `PREFER_ON_DEVICE`, the other Firebase parts,
+  the test-set results, known limits, and how the project was built. The "Hybrid AI" bullet had
+  still described the dev-only test prompt as a feature.
+- Two fact-check rounds by an agent, against the code and the docs, found claims that were
+  stronger than the truth: "nothing leaves the device" (Remote Config does), "works offline"
+  (never tested), "still shows as dangerous" (only at least what the rules found), all 30 real
+  test emails "from the mailbox" (28 were), and test numbers without the note that the tuning
+  used the same set.

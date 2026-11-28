@@ -14,7 +14,7 @@ Built for the Firebase #BuildHybridAI hackathon. **Status:** feature complete, v
 ([releases](https://github.com/ricardo4raus/phishlocal_extension/releases)).
 
 - **Private by default:** every email is checked by Gemini Nano in Chrome, through Firebase AI
-  Logic. No email content leaves the device.
+  Logic. No email content leaves the device unless you send it to the cloud deep check.
 - **Cloud only with consent:** a deep check in the cloud on request, after a privacy filter on the
   device removed personal data, and after the user saw exactly what goes.
 - **Explains every red flag** in plain words, in six languages; the on-device check needs no
@@ -74,7 +74,7 @@ Rule checks: plain TypeScript, no network            ─► red flags
 Gemini Nano on the device                            ─► verdict, reasons, advice
 (Firebase AI Logic, ONLY_ON_DEVICE)
   │  only on request, with the user's consent for this email
-  │  (also offered when Gemini Nano is missing or gave no answer)
+  │  (recommended when Gemini Nano is missing or gave no answer)
   ▼
 Privacy filter on the device ─► user sees the exact data ─► click on "Send to the cloud"
   │
@@ -176,7 +176,7 @@ The other Firebase parts:
   a public phishing corpus, a phishing simulation, and made-up ones) and 30 real ones (28 from
   the developer's mailbox, 2 made up). PhishLocal found 22 of the 23 phishing emails and raised
   2 false alarms on the 30 real ones, with a median AI time of 4.5 s per email on the
-  developer's machine. The rules were tuned on the same set, so these numbers are optimistic for
+  developer's machine. PhishLocal was tuned on the same set, so these numbers are optimistic for
   new emails.
   Details: [`docs/test-results.md`](docs/test-results.md).
 - **Settings without a new release:** Firebase Remote Config sets the cloud model (from an
