@@ -59,7 +59,11 @@ byId<HTMLElement>('dev-tools').hidden = !isDev;
  * The model pill (top bar) and the model banner: one state, shown twice.
  * --------------------------------------------------------------------------------------------- */
 
-/** On-device model state, set by the warm-up. `failed`: the warm-up threw; a prompt retries it. */
+/**
+ * On-device model state, set by the warm-up and by every wait for the model (`modelReady`).
+ * `failed`: the warm-up threw, or a load ended without a model; a check or the keep-alive tries
+ * again.
+ */
 type ModelState = WarmUpResult['state'] | 'loading' | 'downloading' | 'failed';
 let modelState: ModelState = 'loading';
 /** Model loads (`modelReady`) that took longer than LOADING_HINT_MS and have not ended yet. */
@@ -126,6 +130,21 @@ function setDownloadProgress(loaded: number): void {
   modelProgressBar.style.setProperty('--progress', `${percent}%`);
   modelProgressBar.setAttribute('aria-valuenow', String(percent));
 }
+
+/**
+ * Keeps the model loaded while the panel is open, and the pill true: Chrome unloads an idle
+ * model (or it crashes), and only using it shows that. The probe is the same wait as a check's,
+ * so a reload shows "loading" in the pill and a refused model "not loaded"; a later probe loads
+ * it again. Nothing to keep before the warm-up ends or without a downloaded model, and no probe
+ * while an AI check or the deep check's name search uses the model. (The views it asks are made
+ * further down; the first probe comes 2 min after the panel opened.)
+ */
+const keepAlive = createKeepAlive(
+  async () => {
+    if (modelState === 'ready' || modelState === 'failed') await modelReady(checkLanguage);
+  },
+  { busy: () => aiCheck.busy() || deepCheck.busy() },
+);
 
 /**
  * Waits for the model like `ensureModelLoaded()`, and keeps the pill true meanwhile. A loaded
@@ -536,19 +555,6 @@ async function downloadModel(): Promise<void> {
 }
 
 modelDownload.addEventListener('click', () => void downloadModel());
-
-/**
- * Keeps the model loaded while the panel is open, and the pill true: Chrome unloads an idle
- * model (or it crashes), and only using it shows that. The probe is the same wait as a check's,
- * so a reload shows "loading" in the pill and a refused model "not loaded"; a later probe loads
- * it again. Nothing to keep before the warm-up ends or without a downloaded model.
- */
-const keepAlive = createKeepAlive(
-  async () => {
-    if (modelState === 'ready' || modelState === 'failed') await modelReady(checkLanguage);
-  },
-  { busy: () => aiCheck.busy() },
-);
 
 showEmpty('idle');
 void warmUp();

@@ -170,9 +170,9 @@ are its input and its lower limit.
      the next check waited for a full load, and the pill said "ready" all the while. A probe
      that has to wait shows "loading" in the pill; one that gets no model (Chrome refuses sessions
      after crashes, or the load failed) shows "not loaded", and the next probe tries again. No
-     probe runs while a check waits for or runs on the model, before the warm-up ends, or without
-     a downloaded model. Whether opening a session counts as activity for Chrome's idle timer is
-     not measured yet;
+     probe runs while a check or the deep check's name search waits for or uses the model,
+     before the warm-up ends, or without a downloaded model. Whether opening a session counts as
+     activity for Chrome's idle timer is not measured yet;
    - the panel first waits for the model to load (that can take minutes); after 1 s of waiting
      the status says "On-device model still loading… X s", that the rule checks are done (only if
      they ran) and that the AI result appears by itself (shorter waits show "running", so the
