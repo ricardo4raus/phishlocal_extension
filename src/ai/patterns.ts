@@ -17,6 +17,28 @@ export const GROUPING = String.raw`\p{Pd} ()./\u2212\u00b7\u2022\u2027\u2219\u30
 export const PHONE_NUMBER = new RegExp(String.raw`\+?\p{Nd}[\p{Nd}${GROUPING}]{7,}\p{Nd}`, 'gu');
 
 /**
+ * Where a link ends: at white space, or before a country code glued to its end ("…/x+45
+ * 12345678") when a phone number long enough for {@link PHONE_NUMBER} follows after a space, so
+ * the "+45" goes with the number. Without that, the link took "+45" with it and left 8 digits,
+ * too short for the pattern (found by the monkey test, 28 Nov 2026). Nothing of the link escapes:
+ * it could not go on past that space anyway. When another pattern takes the digits instead (an
+ * address: "…/x+45 12345678@mail.example"), the country code alone stays readable: at most 4
+ * characters, no personal data. Guessing which pattern takes the digits let 8 digits through
+ * ("…/x+1 55512345.com="; review and monkey test), so the rule stays this simple. A date after
+ * a glued "UTC+1" reads as a number and goes too: the safe side.
+ */
+export const LINK_END = String.raw`(?=\+\p{Nd}{1,3} \p{Nd}[\p{Nd}${GROUPING}]{6,}\p{Nd}|\s|$)`;
+
+/**
+ * A link with a scheme ("https://", "ftp://") or "www.", ending at {@link LINK_END}: the same
+ * matches as {@link FULL_URL}, except that a glued country code stays with its phone number.
+ */
+export const FULL_LINK = new RegExp(
+  String.raw`(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+?` + LINK_END,
+  'giu',
+);
+
+/**
  * A date ("19.11.2026", "19/11/26", "2026-11-19") or a year range ("2020-2025") matches the
  * phone pattern too, but deadlines are the evidence a reason needs: kept. Only real date shapes:
  * day and month have 1 or 2 digits and plausible values, so "0791-2345", "555-12-3456" or

@@ -14,7 +14,7 @@
  * Raw headers never go: they hold the user's address and server IP addresses. Of the headers,
  * only the sender check results (pass/fail and signing domains) and the Reply-To domains go.
  */
-import { GROUPING, isPhoneNumber, normalizeText, PHONE_NUMBER } from '../ai/patterns';
+import { FULL_LINK, isPhoneNumber, LINK_END, normalizeText, PHONE_NUMBER } from '../ai/patterns';
 import { PROMPT_LIMITS, randomMarker } from '../ai/prompt';
 import { type Email, FIELD_LIMITS, MAX_BODY_CHARS } from '../email';
 import type { Finding } from '../rules';
@@ -59,20 +59,8 @@ const ANY_ADDRESS = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]*(?:\.[\p{L}\p{N}-]*)*/gu;
 /**
  * A link without a scheme that has a path, query or fragment ("login.example/verify?uid=7f3a"):
  * its path can hold an ID that identifies the user too (found in review). A bare domain without
- * one stays; it names no one.
+ * one stays; it names no one. It ends like {@link FULL_LINK} (`LINK_END`).
  */
-/**
- * Where a link ends: at white space, or before a country code glued to its end when a phone number
- * goes on after a space ("…/x+45 12345678"). Without that, the link took "+45" with it and left 8
- * digits, too short for the phone pattern, in the data (found by the monkey test, 28 Nov 2026).
- * Only when what follows is long enough for the phone pattern (so the "+45" goes with the number);
- * otherwise ("…/a+1 2") the "+1" stays part of the link and goes with it.
- */
-const LINK_END = String.raw`(?=\+\p{Nd}{1,3} \p{Nd}[\p{Nd}${GROUPING}]{6,}\p{Nd}|\s|$)`;
-
-/** A link with a scheme ("https://", "ftp://") or "www.", as `FULL_URL`, ending at {@link LINK_END}. */
-const FULL_LINK = new RegExp(String.raw`(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+?` + LINK_END, 'giu');
-
 const BARE_LINK = new RegExp(
   String.raw`(?<![\p{L}\p{N}.-])` +
     // A user name (and password) in front goes with it: "anna:pw@host.example/x".

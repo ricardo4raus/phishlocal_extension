@@ -119,6 +119,8 @@ function randomAnswer(rng: Rng, known: string): string {
         'https://evil.example/login',
         'www.evil.example',
         'call +1 555 123 4567',
+        // A country code glued to a link, the rest too short alone (found by the monkey test).
+        'https://evil.example/x+1 55512345',
         `+1${rng.pick(SPLITTERS)}555${rng.pick(SPLITTERS)}1234567`,
         `${String.fromCodePoint(0xff0b, 0xff11)} 555 123 4567`,
         `https://${rng.pick(SPLITTERS)}evil.example/x`,
@@ -263,6 +265,8 @@ const PRIVATE = [
   'ZORBALD QUINT',
   'kd4711-zorbald@private.example',
   'secure.quint-bank.example/verify?uid=zqhost',
+  // A phone number whose country code is glued to a link (found by the monkey test).
+  'https://track.example/u+45 86429753',
 ].join(' ');
 
 /** What a span of each kind must point at in the JSON. */
@@ -319,6 +323,7 @@ describe('monkey: privacy filter in front of the cloud', () => {
       }
       expect(json.replace(/\D/g, ''), 'phone number').not.toContain('41795551234');
       expect(json.replace(/\s/g, ''), 'IBAN').not.toContain('CH930076');
+      expect(json.replace(/\D/g, ''), 'phone glued to a link').not.toContain('86429753');
       const high = level === 'high';
       const parsed = JSON.parse(json) as { email: { from: { name: string } } };
       // At "high": names everywhere when Nano looked; without it, at least the sender name goes.

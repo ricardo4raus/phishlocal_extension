@@ -158,11 +158,22 @@ describe('cleanAiText', () => {
     for (const text of [
       'Call https://evil.example/x+45 12345678 now.',
       'Call https://evil.example/x+1 55512345 now.',
+      // A word right after the digits takes nothing: the "+1" still goes with them.
+      'Call https://evil.example/x+1 55512345call now.',
       `Call www.evil.example/+45${String.fromCodePoint(0x200e)}12345678 now.`,
     ]) {
       const cleaned = cleanAiText(text);
       expect(cleaned, text).not.toMatch(/12345678|55512345/);
       expect(cleaned, text).not.toMatch(/evil/);
+    }
+    // Links still go first, so no other pattern breaks one up (review: with numbers or
+    // addresses first, these kept their paths).
+    for (const text of [
+      'See a123456789://evil.example/Qpath now.',
+      'See x1.234.567-89://evil.example/Qpath now.',
+      'See www.anna@evil.example/verify?uid=Q7f3a now.',
+    ]) {
+      expect(cleanAiText(text), text).toBe('See [removed] now.');
     }
     // A number inside a link, and a known address with digits, go and stay as before.
     expect(cleanAiText('See https://evil.example/track/123456789012 now.')).toBe(

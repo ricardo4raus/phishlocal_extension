@@ -837,6 +837,26 @@ describe('cloudData spans', () => {
       ['[number]', '+45 12345678'],
       ['[number]', '+1 55512345'],
     ]);
+    // Digits that run on into an address: the address takes them, and the country code alone
+    // stays (no personal data). Digits running into a word or a host-like ending still go.
+    const runOn = cloudData(
+      email({
+        sender: { name: '', address: '' },
+        bodyText:
+          'Call https://evil.example/x+45 12345678@mail.example or ' +
+          'https://evil.example/x+1 55512345.com= or https://evil.example/x+1 55512345call',
+      }),
+      [],
+      [],
+    );
+    wellFormed(runOn);
+    expect(JSON.parse(runOn.json)).toMatchObject({
+      email: {
+        body:
+          'Call [link: evil.example]+45 [email]@mail.example or ' +
+          '[link: evil.example][number].com= or [link: evil.example][number]call',
+      },
+    });
     expect(spansOf(data, 'link')).toEqual([
       ['[link: evil.example]', 'https://evil.example/x'],
       ['[link: evil.example]', 'evil.example/y'],
