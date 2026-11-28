@@ -77,6 +77,21 @@ describe('createKeepAlive', () => {
     expect(probe).toHaveBeenCalledTimes(1);
   });
 
+  it('looks at once when asked, but only after the idle time', async () => {
+    const probe = vi.fn<() => Promise<void>>(() => Promise.resolve());
+    keepAlive = createKeepAlive(probe, { idleMs: 1_000, tickMs: 60_000 });
+    await vi.advanceTimersByTimeAsync(500);
+    keepAlive.now();
+    expect(probe).not.toHaveBeenCalled();
+    // No tick ran (the next is 60 s away, as if Chrome had frozen the page), but the idle time
+    // has passed.
+    await vi.advanceTimersByTimeAsync(600);
+    keepAlive.now();
+    expect(probe).toHaveBeenCalledTimes(1);
+    keepAlive.now();
+    expect(probe).toHaveBeenCalledTimes(1);
+  });
+
   it('goes on after a probe failed', async () => {
     const probe = vi.fn<() => Promise<void>>(() => Promise.reject(new Error('Session crashed')));
     keepAlive = createKeepAlive(probe, { idleMs: 1_000, tickMs: 100 });

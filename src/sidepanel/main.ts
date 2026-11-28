@@ -145,6 +145,12 @@ const keepAlive = createKeepAlive(
   },
   { busy: () => aiCheck.busy() || deepCheck.busy() },
 );
+// While Chrome's window is in the background, Chrome may freeze the panel's timers and unload the
+// model: when the panel is shown again, look at once, so a reload starts (and the pill says so)
+// before the user opens an email.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keepAlive.now();
+});
 
 /**
  * Waits for the model like `ensureModelLoaded()`, and keeps the pill true meanwhile. A loaded
