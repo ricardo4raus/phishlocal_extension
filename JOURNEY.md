@@ -1296,3 +1296,6 @@ _To fill in near the submission._
   which explained why "Your" was still removed and the sample still "Suspicious". With the build
   of `main`, "Your" stays and the harmless sample shows "Safe". Version 0.1.3 for the release
   with these fixes (keep-alive, round scrolling boxes, sentence words, the confirmed sample).
+- First sign that the keep-alive works: with the build of `main`, after about 10 minutes away
+  from the PC, the next Gmail email was checked without loading the model again (without the
+  keep-alive, Chrome unloads it after 5 minutes). One observation, not a measurement.
