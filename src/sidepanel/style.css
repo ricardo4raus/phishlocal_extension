@@ -89,8 +89,9 @@
        superellipse, like Apple's): the curve starts earlier and tightens gradually instead of a
        quarter circle meeting the straight edge. A squircle looks tighter than a circle of the
        same radius, so their radii are 1.5 times the old round ones (12 and 8 px; compared in
-       headless-Chrome screenshots, 28 Nov 2026). Pills, circles and chips stay round: a capsule
-       with squircle ends looks flattened, and at 6 px the shape makes no visible difference. */
+       headless-Chrome screenshots, 28 Nov 2026). Pills, circles, chips and the one-line tooltip stay
+       round: a capsule with squircle ends looks flattened, and at 6 px the shape makes no visible
+       difference. */
     --corner-shape: squircle;
     --radius-card: 18px;
     --radius-box: 12px;
@@ -1454,7 +1455,8 @@
     align-items: flex-start;
     padding: var(--space-3);
     border: 2px solid var(--color-border);
-    border-radius: var(--radius-card);
+    /* Inside the consent card, so smaller than its radius. */
+    border-radius: var(--radius-box);
     corner-shape: var(--corner-shape);
     background: var(--color-surface);
     cursor: pointer;
@@ -1602,8 +1604,8 @@
     overflow: auto;
     padding: var(--space-1) var(--space-2);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-box);
-    corner-shape: var(--corner-shape);
+    /* One line is 26 px high: a box radius would make it almost a pill. */
+    border-radius: var(--radius-chip);
     background: var(--color-surface);
     color: var(--color-text);
     font-size: var(--text-xs);

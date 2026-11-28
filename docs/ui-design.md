@@ -295,7 +295,8 @@ outer: cards 18 px, buttons and boxes 12 px, chips 6 px, pills and badges round.
 and boxes have continuous corners (`corner-shape: squircle`, Chrome 139+, decided 28 Nov 2026):
 the curve tightens gradually instead of a quarter circle meeting the straight edge. Their radii
 are 1.5 times the old round 12 and 8 px, because a squircle looks tighter than a circle of the
-same radius. Chips, pills, badges and circles keep round corners. **Buttons:**
+same radius. Chips, the one-line tooltip (6 px), pills, badges and circles keep round corners;
+the privacy level cards inside the consent card use the box radius. **Buttons:**
 40 px high (44 px for Send and Cancel), one filled button per screen at most, hierarchy filled →
 outlined → plain text, a visible `:focus-visible` ring. **Boxes:** a card only around a thing
 that stands on its own (the verdict, a list, the consent); everything else is grouped by
