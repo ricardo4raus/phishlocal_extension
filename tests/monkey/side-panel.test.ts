@@ -43,6 +43,9 @@ const reached = new Set<string>();
 let liveRuns = 0;
 /** Warm-ups and downloads in flight: only then may the model line show a counter. */
 let modelWork = 0;
+/** Model loads (`ensureModelLoaded`) in flight, and the answer of the last one that ended. */
+let loadsInFlight = 0;
+let lastLoadReady: boolean | undefined;
 /** Test prompts in flight: only then may the prompt line show a counter. */
 let promptWork = 0;
 /** Name searches and cloud requests of the deep check that have started and not ended. */
@@ -152,6 +155,7 @@ vi.mock('../../src/ai', () => ({
     modelWork++;
     return later(() => {
       modelWork--;
+      lastLoadReady = undefined;
       if (state === 'throw') throw new Error('Chrome refused');
       return state === 'ready' ? { state, durationMs: 1_234 } : { state };
     }, delay());
@@ -159,7 +163,12 @@ vi.mock('../../src/ai', () => ({
   ensureModelLoaded: (): Promise<boolean> => {
     afterConfigure('model load');
     const ready = calm || rng.chance(0.8);
-    return later(() => ready, delay());
+    loadsInFlight++;
+    return later(() => {
+      loadsInFlight--;
+      lastLoadReady = ready;
+      return ready;
+    }, delay());
   },
   runAiCheck: (
     prompt: string,
@@ -277,6 +286,7 @@ vi.mock('../../src/ai', () => ({
     modelWork++;
     return later(() => {
       modelWork--;
+      lastLoadReady = undefined;
       if (result === 'throw') throw new Error('Download failed');
       return result === 'ready' ? { state: result, durationMs: 1 } : { state: result };
     }, 1_000);
@@ -673,6 +683,10 @@ function checkPanelOnce(): void {
   if ((get('ai-status').textContent ?? '').startsWith(loadingText)) {
     expect(pillState, 'pill "ready" while the check waits for the model').not.toBe('ready');
   }
+  // The last model load found no model (unloaded and refused, or crashed): not "ready" either.
+  if (lastLoadReady === false && loadsInFlight === 0) {
+    expect(pillState, 'pill "ready" after a failed model load').not.toBe('ready');
+  }
   expect(get('model-banner').hidden, `banner for state ${pillState}`).toBe(
     !['not-downloaded', 'downloading', 'unavailable', 'failed'].includes(pillState),
   );
@@ -841,6 +855,8 @@ describe('monkey: side panel', () => {
       trace = [];
       liveRuns = 0;
       modelWork = 0;
+      loadsInFlight = 0;
+      lastLoadReady = undefined;
       promptWork = 0;
       deepWork = 0;
       aiConfigured = false;
@@ -970,8 +986,9 @@ x</pre>`,
         /running|looking|waiting|checking in/i,
       );
       expect(get('deep-check-elapsed').textContent, 'elapsed time left running').toBe('');
-      // Nothing keeps running: no ticker, no counter, no forgotten timeout.
-      expect(vi.getTimerCount(), 'timers left running').toBe(0);
+      // Nothing keeps running: no ticker, no counter, no forgotten timeout. Only the model's
+      // keep-alive runs for as long as the panel is open.
+      expect(vi.getTimerCount(), 'timers left running').toBe(1);
     });
     // A monkey that never got anywhere proves nothing: the main states must have been reached.
     // (Not while one case is replayed.)

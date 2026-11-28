@@ -1258,6 +1258,18 @@ _To fill in near the submission._
   forward slashes, checked entry by entry, and published as a draft first. The release steps
   are now in the README ("Releasing"), with the `tar.exe` command and a check for backslashes,
   so the next zip is made the same way.
+- Testing the 0.1.2 draft in Chrome showed: the pill stayed green after Chrome had unloaded the
+  model or it had crashed, and the next check then waited for the whole load. Cause: the panel
+  only learned of an unload when a check used the model, and Chrome ends the model's service
+  after 5 min without activity even while the panel keeps a session open. Also, a check that got
+  no model quickly (Chrome refuses sessions after crashes) left the pill green. Now the panel
+  uses the model itself after 2 min without a check (a keep-alive, also its probe for the pill),
+  and any failed model load turns the pill to "not loaded". A new rule in the panel monkey ("no
+  green pill after a failed model load") failed on the old code at its sixth case.
+- Also from the 0.1.2 test: at privacy level High, the monthly statement sample showed "Your"
+  removed as a name. Not Gemini Nano: the greeting rule read "Hello,⏎⏎Your monthly statement"
+  as "Hello, Your", because the filter joins all whitespace first. A name must now begin on the
+  greeting's line, and words that start a sentence ("Your", "Ihre", "Votre" …) are none.
 - And a paint glitch: while the side panel was resized, parts of the "what will be sent" box
   stayed blank. Setting that box back to round corners in DevTools made it go away, so Chrome's
   `corner-shape` on a scrolling box is the cause. The two boxes that scroll (the data and the

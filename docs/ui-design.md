@@ -413,6 +413,9 @@ The ready pill uses the safe tint, text and border.
     than 1 s, Chrome is loading it again (it can unload it while the panel is open), and the pill
     says "On-device AI loading" until the model is there. It used to say "ready" from the warm-up
     on, while the band said the AI was loading.
+    Since 28 Nov 2026 the panel also uses the model itself after 2 min without a check, so the
+    pill learns of an unload or crash without a check, and the model stays loaded: "loading"
+    while Chrome loads it again, "not loaded" when Chrome gives no model ("ready" stayed before).
 13. **A ready model turns the pill green** (26 Nov 2026): the whole pill, not a dot inside a
     grey one. The word "ready" says what is green, so it is not read as a verdict.
 14. **The consent card lists what was removed and shows where** (28 Nov 2026): a list "Found in

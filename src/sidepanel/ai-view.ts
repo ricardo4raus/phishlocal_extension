@@ -215,6 +215,8 @@ export interface AiCheck {
   hidden(): void;
   /** Checks the shown email again, e.g. once the model is downloaded. A known answer is reused. */
   recheck(): void;
+  /** A check is waiting for the model or running on it. */
+  busy(): boolean;
 }
 
 interface Request {
@@ -682,6 +684,7 @@ export function createAiCheck(elements: AiElements, deps: AiCheckDeps): AiCheck 
     recheck() {
       if (last) shown(last.email, last.findings, last.final);
     },
+    busy: () => current !== undefined,
     hidden() {
       clearTimeout(timer);
       clearTimeout(revealTimer);

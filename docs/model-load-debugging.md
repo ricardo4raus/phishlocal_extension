@@ -244,7 +244,11 @@ out.
 4. Product side, if it stays: the panel's warm-up already does a real prefill (system message as
    `initialPrompts`), which is what triggers the pipeline creation. A small keep-alive prompt
    within Chrome's 5 min service idle time would avoid the reload while the panel is open. The
-   first wait after a Chrome start cannot be avoided from the extension.
+   first wait after a Chrome start cannot be avoided from the extension. Done on 28 Nov 2026: the
+   panel opens a session with the check's settings (its system message as `initialPrompts`, so a
+   short prefill, not a prompt) after 2 min without use (`src/sidepanel/keep-alive.ts`). Not
+   measured yet whether that counts as activity and keeps the service alive; if not, it still
+   finds an unload and loads the model again before a check.
 5. Reinstall the model: with Chrome closed, delete the `OptGuideOnDeviceModel` folder; Chrome
    downloads it again (about 4 GB, only when it considers the device idle). Unlikely to help, as
    the weights load in 2.5 s. Not before the demo video is recorded.
