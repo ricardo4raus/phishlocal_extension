@@ -1266,3 +1266,7 @@ _To fill in near the submission._
   uses the model itself after 2 min without a check (a keep-alive, also its probe for the pill),
   and any failed model load turns the pill to "not loaded". A new rule in the panel monkey ("no
   green pill after a failed model load") failed on the old code at its sixth case.
+- Also from the 0.1.2 test: at privacy level High, the monthly statement sample showed "Your"
+  removed as a name. Not Gemini Nano: the greeting rule read "Hello,⏎⏎Your monthly statement"
+  as "Hello, Your", because the filter joins all whitespace first. A name must now begin on the
+  greeting's line, and words that start a sentence ("Your", "Ihre", "Votre" …) are none.
