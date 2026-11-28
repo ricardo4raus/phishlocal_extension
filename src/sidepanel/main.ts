@@ -21,6 +21,7 @@ import { createDeepCheck } from './deep-check-view';
 import { showEmail } from './email-view';
 import { createGmailView, type EmptyReason } from './gmail-view';
 import { showRuleCheck } from './findings-view';
+import { createKeepAlive } from './keep-alive';
 import { setUpPaste } from './paste-view';
 import { setUpLanguage, setUpLanguageMenu, translatePage } from './language-view';
 import { countElapsed, seconds } from './ui';
@@ -133,6 +134,7 @@ function setDownloadProgress(loaded: number): void {
  * never came. A load after a failed warm-up turns the pill to "ready".
  */
 async function modelReady(answerIn: string): Promise<boolean> {
+  keepAlive.used();
   let slow = false;
   const hint = setTimeout(() => {
     slow = true;
@@ -145,9 +147,14 @@ async function modelReady(answerIn: string): Promise<boolean> {
   } finally {
     clearTimeout(hint);
     if (slow) slowLoads--;
+    keepAlive.used();
   }
   if (ready && (modelState === 'failed' || modelState === 'loading')) setModelState('ready');
-  else if (!ready && slow && slowLoads === 0 && modelState === 'loading') setModelState('failed');
+  // No model, also without a slow load (e.g. Chrome refuses sessions after crashes): the pill
+  // must not stay green. The warm-up's own states (not downloaded, unavailable) stay.
+  else if (!ready && slowLoads === 0 && (modelState === 'loading' || modelState === 'ready')) {
+    setModelState('failed');
+  }
   return ready;
 }
 
@@ -529,6 +536,19 @@ async function downloadModel(): Promise<void> {
 }
 
 modelDownload.addEventListener('click', () => void downloadModel());
+
+/**
+ * Keeps the model loaded while the panel is open, and the pill true: Chrome unloads an idle
+ * model (or it crashes), and only using it shows that. The probe is the same wait as a check's,
+ * so a reload shows "loading" in the pill and a refused model "not loaded"; a later probe loads
+ * it again. Nothing to keep before the warm-up ends or without a downloaded model.
+ */
+const keepAlive = createKeepAlive(
+  async () => {
+    if (modelState === 'ready' || modelState === 'failed') await modelReady(checkLanguage);
+  },
+  { busy: () => aiCheck.busy() },
+);
 
 showEmpty('idle');
 void warmUp();
