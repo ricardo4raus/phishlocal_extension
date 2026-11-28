@@ -91,7 +91,8 @@
        same radius, so their radii are 1.5 times the old round ones (12 and 8 px; compared in
        headless-Chrome screenshots, 28 Nov 2026). Pills, circles, chips and the one-line tooltip stay
        round: a capsule with squircle ends looks flattened, and at 6 px the shape makes no visible
-       difference. */
+       difference. Boxes that scroll (the data, the textarea) stay round too: Chrome painted a
+       scrolling squircle box wrong while the panel was resized. */
     --corner-shape: squircle;
     --radius-card: 18px;
     --radius-box: 12px;
@@ -695,8 +696,8 @@
     inline-size: 100%;
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--color-border-strong);
+    /* Round, not squircle: it scrolls (see .data). */
     border-radius: var(--radius-box);
-    corner-shape: var(--corner-shape);
     background: var(--color-surface);
     resize: vertical;
   }
@@ -1557,8 +1558,9 @@
     max-block-size: 320px;
     overflow: auto;
     border: 1px solid var(--color-border);
+    /* Round, not squircle: with corner-shape, Chrome left parts of this scrolling box unpainted
+       while the side panel was resized (seen in Chrome on 28 Nov 2026, gone with round corners). */
     border-radius: var(--radius-box);
-    corner-shape: var(--corner-shape);
     background: var(--color-bg);
     font-family: var(--font-mono);
     font-size: var(--text-xs);

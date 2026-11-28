@@ -1258,3 +1258,7 @@ _To fill in near the submission._
   forward slashes, checked entry by entry, and published as a draft first. The release steps
   are now in the README ("Releasing"), with the `tar.exe` command and a check for backslashes,
   so the next zip is made the same way.
+- And a paint glitch: while the side panel was resized, parts of the "what will be sent" box
+  stayed blank. Setting that box back to round corners in DevTools made it go away, so Chrome's
+  `corner-shape` on a scrolling box is the cause. The two boxes that scroll (the data and the
+  paste field) keep round corners now; cards and buttons stay squircles.

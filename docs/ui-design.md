@@ -296,7 +296,10 @@ and boxes have continuous corners (`corner-shape: squircle`, Chrome 139+, decide
 the curve tightens gradually instead of a quarter circle meeting the straight edge. Their radii
 are 1.5 times the old round 12 and 8 px, because a squircle looks tighter than a circle of the
 same radius. Chips, the one-line tooltip (6 px), pills, badges and circles keep round corners;
-the privacy level cards inside the consent card use the box radius. **Buttons:**
+the privacy level cards inside the consent card use the box radius. Boxes that scroll (the data
+that will be sent, the paste field) keep round corners: with `corner-shape`, Chrome left parts of
+the scrolling data box unpainted while the side panel was resized (seen on 28 Nov 2026).
+**Buttons:**
 40 px high (44 px for Send and Cancel), one filled button per screen at most, hierarchy filled →
 outlined → plain text, a visible `:focus-visible` ring. **Boxes:** a card only around a thing
 that stands on its own (the verdict, a list, the consent); everything else is grouped by
