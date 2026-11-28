@@ -14,7 +14,9 @@ import {
   type RedactedSpan,
   type Removed,
 } from '../../src/privacy/redact';
-import type { Finding } from '../../src/rules';
+import { readPaste } from '../../src/paste/read-paste';
+import { SAMPLE_EMAILS } from '../../src/paste/samples';
+import { checkEmail, type Finding } from '../../src/rules';
 
 const counts = (): Removed => ({ names: 0, emails: 0, numbers: 0, ibans: 0, links: 0 });
 const redact = (text: string, names: string[] = []): string =>
@@ -139,6 +141,21 @@ describe('greetingNames', () => {
 describe('nameVariants', () => {
   it('gives each name and its parts, longest first, without titles', () => {
     expect(nameVariants(['Frau Anna Muster'])).toEqual(['Frau Anna Muster', 'Muster', 'Anna']);
+  });
+
+  it('takes no word that starts a sentence, even when Gemini Nano lists it', () => {
+    // Found in Chrome on 28 Nov 2026: Nano listed "Your" for the monthly statement sample.
+    expect(nameVariants(['Your', 'Ihre', 'Vous', 'Anna'])).toEqual(['Anna']);
+  });
+
+  it('keeps "Your" in the monthly statement sample when Nano lists it', async () => {
+    const sample = SAMPLE_EMAILS.find(({ id }) => id === 'harmless-newsletter-en');
+    if (!sample) throw new Error('sample missing');
+    const { email: statement } = await readPaste(sample.email);
+    const data = cloudData(statement, checkEmail(statement), ['Your'], 'high');
+    expect(data.removed.names).toBe(0);
+    expect(data.json).toContain('Your November statement');
+    expect(data.json).toContain('Hello, Your monthly statement');
   });
 
   it('ignores strings that are no names', () => {

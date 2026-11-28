@@ -175,10 +175,12 @@ are its input and its lower limit.
      activity for Chrome's idle timer is not measured yet. Measured on 28 Nov 2026: while
      Chrome's window was in the background, Chrome ran none of the panel's timers for 21 min
      (no probe), and the model was gone afterwards (the next session took 457.8 s). So the panel
-     also looks at once when it is shown again (`visibilitychange`), and the reload starts before
-     the user opens an email. Keeping the model loaded while Chrome is in the background would
-     need the keep-alive outside the panel (an offscreen document; not built, the Prompt API's
-     availability there is not documented);
+     also looks at once when it is shown again (`visibilitychange`). In the Chrome test the same
+     day the pill still did not change after Chrome came back from the background (cause not
+     looked into: perhaps the side panel gets no `visibilitychange` when Chrome's window is
+     covered); the next check then waits for the load. Keeping the model loaded while Chrome is
+     in the background would need the keep-alive outside the panel (an offscreen document; not
+     built, the Prompt API's availability there is not documented);
    - the panel first waits for the model to load (that can take minutes); after 1 s of waiting
      the status says "On-device model still loading… X s", that the rule checks are done (only if
      they ran) and that the AI result appears by itself (shorter waits show "running", so the
@@ -273,8 +275,10 @@ reasons in German, 1.9 s, so it stays). Nothing is sent on its own:
      languages ("Dear Anna Muster", "Guten Tag Frau Muster", "Grüezi Anna"; "Dear Customer"
      stays, it is evidence; a brand after a greeting is removed too; the name must begin on the
      greeting's line, and a word that starts a sentence is none: "Hello,⏎⏎Your statement" and
-     "Hello, Your statement" keep "Your", found in Chrome on 28 Nov 2026), and Nano's names and their
-     parts (split at spaces and hyphens). They match in any case ("ANNA", "STRAUẞ" for
+     "Hello, Your statement" keep "Your", found in Chrome on 28 Nov 2026), and Nano's names and
+     their parts (split at spaces and hyphens), without such sentence words ("Your", "Ihre",
+     "Vous" …): Nano listed "Your" for the monthly statement sample, and every "Your" went. They
+     match in any case ("ANNA", "STRAUẞ" for
      "Strauß"), except that a single word written all in lower case counts only inside a host,
      an address or a link ("muster-family.example"), and there only from 3 letters, so a name
      part does not hit ordinary words ("will", "bank/insurance") or endings ("evil.li");

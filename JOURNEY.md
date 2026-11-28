@@ -1280,3 +1280,12 @@ _To fill in near the submission._
   at once when it is shown again, so the reload starts before an email is opened. Keeping the
   model loaded in the background would need an offscreen document; whether the Prompt API works
   there is not documented, so it is not built for now.
+- "Your" was still removed in the next Chrome test, now in the subject too ("2 names"). Replayed
+  with the real code: the greeting rule now finds nothing in that sample; Gemini Nano itself had
+  listed "Your" as a name. Sentence words like it are now no name, whoever lists them.
+- The same test showed the harmless monthly statement sample as "Suspicious": Gemini Nano calls
+  most bank emails suspicious when the sender is not confirmed (27 of 30 real emails in the test
+  set), and a pasted email without headers never is. The sample is now a raw source with
+  headers in which the bank's domain passed DMARC, like a real email in Gmail, so it shows the
+  confirmed sender and comes out safe. The pill after Chrome came back from the background still
+  did not change; left as it is, and the README no longer says it does.
