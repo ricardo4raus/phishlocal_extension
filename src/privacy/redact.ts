@@ -14,7 +14,7 @@
  * Raw headers never go: they hold the user's address and server IP addresses. Of the headers,
  * only the sender check results (pass/fail and signing domains) and the Reply-To domains go.
  */
-import { FULL_URL, isPhoneNumber, normalizeText, PHONE_NUMBER } from '../ai/patterns';
+import { isPhoneNumber, normalizeText, PHONE_NUMBER } from '../ai/patterns';
 import { PROMPT_LIMITS, randomMarker } from '../ai/prompt';
 import { type Email, FIELD_LIMITS, MAX_BODY_CHARS } from '../email';
 import type { Finding } from '../rules';
@@ -61,6 +61,17 @@ const ANY_ADDRESS = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]*(?:\.[\p{L}\p{N}-]*)*/gu;
  * its path can hold an ID that identifies the user too (found in review). A bare domain without
  * one stays; it names no one.
  */
+/**
+ * Where a link ends: at white space, or before a country code glued to its end when a phone number
+ * goes on after a space ("…/x+45 12345678"). Without that, the link took "+45" with it and left 8
+ * digits, too short for the phone pattern, in the data (found by the monkey test, 28 Nov 2026).
+ * Nothing of the link escapes: it could not go on past that space anyway.
+ */
+const LINK_END = String.raw`(?=\+\p{Nd}{1,3} \p{Nd}|\s|$)`;
+
+/** A link with a scheme ("https://", "ftp://") or "www.", as `FULL_URL`, ending at {@link LINK_END}. */
+const FULL_LINK = new RegExp(String.raw`(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+?` + LINK_END, 'giu');
+
 const BARE_LINK = new RegExp(
   String.raw`(?<![\p{L}\p{N}.-])` +
     // A user name (and password) in front goes with it: "anna:pw@host.example/x".
@@ -69,7 +80,8 @@ const BARE_LINK = new RegExp(
     // A host name with a letter or punycode ending, or an IP address (found in review).
     String.raw`(?:(?:[\p{L}\p{N}-]+\.)+(?:\p{L}{2,24}|xn--[a-z\d-]+)|\d{1,3}(?:\.\d{1,3}){3}|\[[\da-f:.]+\])` +
     // Also a backslash path ("login.example\verify?uid="), which browsers read as "/".
-    String.raw`(?::\d+)?[/?#\\]\S*`,
+    String.raw`(?::\d+)?[/?#\\]\S*?` +
+    LINK_END,
   'giu',
 );
 
@@ -452,7 +464,7 @@ export function redactTextTracked(text: string, names: readonly string[]): Track
   // patterns still see a whole word ("hans.<name>@mail.example"; a "[name]" there broke them and
   // the rest of the address went out; found in review round 4).
   replaceNames(tracker, names);
-  tracker.pass(FULL_URL, (link) => linkPlaceholder(link, names));
+  tracker.pass(FULL_LINK, (link) => linkPlaceholder(link, names));
   // Before the addresses: "anna:pw@host.example/x" is a link with a user name, not an address.
   tracker.pass(BARE_LINK, (link) => linkPlaceholder(link, names, true));
   tracker.pass(ANY_ADDRESS, (address) => {

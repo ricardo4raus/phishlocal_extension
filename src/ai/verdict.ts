@@ -91,14 +91,15 @@ export function cleanAiText(
   { keepDomains = true, knownAddresses = new Set() }: CleanOptions = {},
 ): string {
   // Normalized first (see normalizeText), so split or disguised numbers and links are caught.
+  // Phone numbers before links: a link glued to a number ("…/x+45 12345678") would otherwise take
+  // the country code with it and leave 8 digits, too short for the pattern (found by the monkey
+  // test). A number inside a link goes either way, since the link goes after it.
   let cleaned = replacePhoneNumbers(
-    normalizeText(text.slice(0, MAX_RAW_AI_TEXT))
-      .replaceAll(FULL_URL, '[removed]')
-      .replaceAll(EMAIL_ADDRESS, (address) =>
-        knownAddresses.has(address.toLowerCase()) ? address : '[removed]',
-      ),
+    normalizeText(text.slice(0, MAX_RAW_AI_TEXT)).replaceAll(EMAIL_ADDRESS, (address) =>
+      knownAddresses.has(address.toLowerCase()) ? address : '[removed]',
+    ),
     '[removed]',
-  );
+  ).replaceAll(FULL_URL, '[removed]');
   if (!keepDomains) cleaned = cleaned.replaceAll(BARE_DOMAIN, '[removed]');
   cleaned = cleaned.trim();
   if (cleaned.length <= MAX_AI_TEXT) return cleaned;

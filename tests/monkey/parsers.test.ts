@@ -204,7 +204,7 @@ describe('monkey: AI answer reader', () => {
       expect(RISKS).toContain(verdict.risk);
       expect(verdict.reasons.length).toBeLessThanOrEqual(MAX_REASONS);
       for (const text of [...verdict.reasons, verdict.advice]) {
-        const where = `in ${JSON.stringify(text)}`;
+        const where = `in ${JSON.stringify(text)} from ${JSON.stringify(answer)}`;
         expect([...text].length).toBeLessThanOrEqual(MAX_AI_TEXT);
         const seen = visible(text);
         expect(seen, where).not.toMatch(FULL_URL);

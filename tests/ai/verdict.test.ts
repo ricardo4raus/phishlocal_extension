@@ -152,6 +152,29 @@ describe('parseVerdict', () => {
 });
 
 describe('cleanAiText', () => {
+  it('removes a phone number whose country code is glued to a link', () => {
+    // Found by the monkey test: the link took "+45" with it, and the 8 digits left were too short
+    // for the phone pattern (Danish numbers have 8 digits).
+    for (const text of [
+      'Call https://evil.example/x+45 12345678 now.',
+      'Call https://evil.example/x+1 55512345 now.',
+      `Call www.evil.example/+45${String.fromCodePoint(0x200e)}12345678 now.`,
+    ]) {
+      const cleaned = cleanAiText(text);
+      expect(cleaned, text).not.toMatch(/12345678|55512345/);
+      expect(cleaned, text).not.toMatch(/evil/);
+    }
+    // A number inside a link, and a known address with digits, go and stay as before.
+    expect(cleanAiText('See https://evil.example/track/123456789012 now.')).toBe(
+      'See [removed] now.',
+    );
+    expect(
+      cleanAiText('Write to news2024@lumorabank.example.', {
+        knownAddresses: new Set(['news2024@lumorabank.example']),
+      }),
+    ).toBe('Write to news2024@lumorabank.example.');
+  });
+
   it('keeps dates and year ranges, which the phone pattern also matches', () => {
     // Found in review: deadlines are the evidence of a reason ("pay by 19/11/2026").
     const enDash = String.fromCodePoint(0x2013);
