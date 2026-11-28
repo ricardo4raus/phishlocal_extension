@@ -1,6 +1,6 @@
 {
   "name": "phishlocal",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "On-device phishing checks for emails with Gemini Nano via Firebase AI Logic hybrid inference.",
   "type": "module",
