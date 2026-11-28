@@ -19,6 +19,12 @@ export const KEEP_ALIVE_TICK_MS = 30_000;
 export interface KeepAlive {
   /** The model was just used (a check, a name search, a probe): the idle time starts again. */
   used(): void;
+  /**
+   * Looks at once instead of at the next tick, e.g. when the panel is shown again: while Chrome's
+   * window was in the background, Chrome froze the panel's timers (measured 28 Nov 2026: no probe
+   * for 21 min) and unloaded the model meanwhile.
+   */
+  now(): void;
   /** Stops the timer (for tests; the panel's page ends with the panel). */
   stop(): void;
 }
@@ -48,7 +54,7 @@ export function createKeepAlive(
 ): KeepAlive {
   let lastUse = performance.now();
   let probing = false;
-  const timer = setInterval(() => {
+  const tick = (): void => {
     if (busy()) lastUse = performance.now();
     if (probing || performance.now() - lastUse < idleMs) return;
     probing = true;
@@ -59,11 +65,13 @@ export function createKeepAlive(
         probing = false;
         lastUse = performance.now();
       });
-  }, tickMs);
+  };
+  const timer = setInterval(tick, tickMs);
   return {
     used: () => {
       lastUse = performance.now();
     },
+    now: tick,
     stop: () => clearInterval(timer),
   };
 }

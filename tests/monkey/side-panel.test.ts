@@ -548,6 +548,15 @@ const MOVES: Record<string, () => void> = {
     if (rng.chance(0.5)) onActivated?.({ tabId: 7, windowId: 1 });
     else onUpdated?.(7, { status: 'complete' });
   },
+  // Chrome's window goes to the background and comes back: the keep-alive looks at once.
+  visibility: () => {
+    trace.push('panel hidden, then shown again');
+    // jsdom says "prerender" unless told otherwise.
+    for (const state of ['hidden', 'visible']) {
+      Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }
+  },
 };
 
 // The deep check takes several clicks in a row (prepare, then send), so it gets more turns.
@@ -830,6 +839,29 @@ function loadPanel(): void {
   for (const element of document.querySelectorAll('script, link')) element.remove();
 }
 
+/**
+ * Listeners the panel put on `document`. Every case loads a new panel into the same jsdom
+ * document, so without this each old panel would stay alive (and hear the next case's events):
+ * with the keep-alive's visibilitychange listener, 100× the cases ran out of memory.
+ */
+const documentListeners: [string, EventListenerOrEventListenerObject][] = [];
+const addDocumentListener = document.addEventListener.bind(document);
+document.addEventListener = (
+  type: string,
+  listener: EventListenerOrEventListenerObject,
+  options?: boolean | AddEventListenerOptions,
+): void => {
+  documentListeners.push([type, listener]);
+  addDocumentListener(type, listener, options);
+};
+
+function removeDocumentListeners(): void {
+  for (const [type, listener] of documentListeners.splice(0)) {
+    document.removeEventListener(type, listener);
+    document.removeEventListener(type, listener, true);
+  }
+}
+
 const onError = (event: ErrorEvent): void => {
   violations.push(`uncaught: ${event.message}`);
 };
@@ -869,6 +901,7 @@ describe('monkey: side panel', () => {
       calmCloudFails = index % 4 === 3;
       vi.clearAllTimers();
       vi.resetModules();
+      removeDocumentListeners();
       loadPanel();
       stubChrome();
       // The remembered privacy level would carry over from the last case and break replays.
