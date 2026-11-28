@@ -6,7 +6,7 @@
  * never make an email look safer than the rules say (OWASP LLM01).
  */
 import type { Finding } from '../rules';
-import { EMAIL_ADDRESS, FULL_URL, normalizeText, replacePhoneNumbers } from './patterns';
+import { EMAIL_ADDRESS, FULL_LINK, FULL_URL, normalizeText, replacePhoneNumbers } from './patterns';
 
 export const RISKS = ['safe', 'suspicious', 'dangerous'] as const;
 export type Risk = (typeof RISKS)[number];
@@ -91,9 +91,12 @@ export function cleanAiText(
   { keepDomains = true, knownAddresses = new Set() }: CleanOptions = {},
 ): string {
   // Normalized first (see normalizeText), so split or disguised numbers and links are caught.
+  // Links first, so no other pattern breaks one up; a link leaves a country code glued to its end
+  // to the phone number after it (FULL_LINK, shared with the privacy filter; found by the monkey
+  // test, and in review that numbers first let "a123456789://…" keep its path).
   let cleaned = replacePhoneNumbers(
     normalizeText(text.slice(0, MAX_RAW_AI_TEXT))
-      .replaceAll(FULL_URL, '[removed]')
+      .replaceAll(FULL_LINK, '[removed]')
       .replaceAll(EMAIL_ADDRESS, (address) =>
         knownAddresses.has(address.toLowerCase()) ? address : '[removed]',
       ),

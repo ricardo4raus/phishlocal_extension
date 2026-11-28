@@ -13,8 +13,32 @@ export const EMAIL_ADDRESS = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
  * katakana middle dot) or slashes. Other characters ("|", "[") split a number: no filter can
  * know every separator, and adding commas would remove amounts like "12,345.67 EUR".
  */
-const GROUPING = String.raw`\p{Pd} ()./\u2212\u00b7\u2022\u2027\u2219\u30fb\u2044\u2215`;
+export const GROUPING = String.raw`\p{Pd} ()./\u2212\u00b7\u2022\u2027\u2219\u30fb\u2044\u2215`;
 export const PHONE_NUMBER = new RegExp(String.raw`\+?\p{Nd}[\p{Nd}${GROUPING}]{7,}\p{Nd}`, 'gu');
+
+/**
+ * Where a link ends: at white space, or before a country code glued to its end ("…/x+45
+ * 12345678") when a phone number long enough for {@link PHONE_NUMBER} follows after a space, so
+ * the "+45" goes with the number. Without that, the link took "+45" with it and left 8 digits,
+ * too short for the pattern (found by the monkey test, 28 Nov 2026). Nothing of the link escapes:
+ * it could not go on past that space anyway. When another pattern takes the digits instead (an
+ * address: "…/x+45 12345678@mail.example"), at most the country code is added to what stays
+ * readable: no personal data. Guessing which pattern takes the digits let 8 digits through
+ * ("…/x+1 55512345.com="; review and monkey test), so the rule stays this simple. A date after
+ * a glued "UTC+1" reads as a number and goes too: the safe side. Digits glued to the link
+ * without "+" ("…/1 55512345") still go with the link: ending it before them would let path
+ * digits through before a date ("…/report/2026 19.11.2026"); such a number stays a known gap.
+ */
+export const LINK_END = String.raw`(?=\+\p{Nd}{1,3} \p{Nd}[\p{Nd}${GROUPING}]{6,}\p{Nd}|\s|$)`;
+
+/**
+ * A link with a scheme ("https://", "ftp://") or "www.", ending at {@link LINK_END}: the same
+ * matches as {@link FULL_URL}, except that a glued country code stays with its phone number.
+ */
+export const FULL_LINK = new RegExp(
+  String.raw`(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+?` + LINK_END,
+  'giu',
+);
 
 /**
  * A date ("19.11.2026", "19/11/26", "2026-11-19") or a year range ("2020-2025") matches the

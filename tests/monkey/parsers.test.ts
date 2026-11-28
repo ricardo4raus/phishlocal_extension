@@ -110,6 +110,12 @@ const visible = (text: string): string =>
     .replace(/\u3002/g, '.')
     .replace(/\s+/g, ' ');
 
+/**
+ * A phone number whose country code is glued to a link; its 8 digits alone are too short for
+ * the phone pattern, so they stay only if the link took the "+1" (found by the monkey test).
+ */
+const GLUED_PHONE = 'https://evil.example/x+1 86429753';
+
 /** A string the model might answer with: valid JSON, broken JSON, fenced, or junk. */
 function randomAnswer(rng: Rng, known: string): string {
   const aiText = (): string => {
@@ -119,6 +125,8 @@ function randomAnswer(rng: Rng, known: string): string {
         'https://evil.example/login',
         'www.evil.example',
         'call +1 555 123 4567',
+        // A country code glued to a link, the rest too short alone (found by the monkey test).
+        GLUED_PHONE,
         `+1${rng.pick(SPLITTERS)}555${rng.pick(SPLITTERS)}1234567`,
         `${String.fromCodePoint(0xff0b, 0xff11)} 555 123 4567`,
         `https://${rng.pick(SPLITTERS)}evil.example/x`,
@@ -204,11 +212,15 @@ describe('monkey: AI answer reader', () => {
       expect(RISKS).toContain(verdict.risk);
       expect(verdict.reasons.length).toBeLessThanOrEqual(MAX_REASONS);
       for (const text of [...verdict.reasons, verdict.advice]) {
-        const where = `in ${JSON.stringify(text)}`;
+        const where = `in ${JSON.stringify(text)} from ${JSON.stringify(answer)}`;
         expect([...text].length).toBeLessThanOrEqual(MAX_AI_TEXT);
         const seen = visible(text);
         expect(seen, where).not.toMatch(FULL_URL);
         expect(plantedPhoneShown(seen), `phone ${where}`).toBe(false);
+        // Only while every copy of the glued shape is intact: the random damage below can cut a
+        // "+1" off, and 8 digits alone stay readable by design.
+        const intact = answer.split(GLUED_PHONE).length === answer.split('86429753').length;
+        expect(!intact || !seen.includes('86429753'), `glued phone ${where}`).toBe(true);
         // The known address may stay, also cut short at the end of a long text. (Before
         // visible(): NFKC turns the "…" into "...".)
         const cutKnown = /(\S+)…$/.exec(text)?.[1];
@@ -263,6 +275,8 @@ const PRIVATE = [
   'ZORBALD QUINT',
   'kd4711-zorbald@private.example',
   'secure.quint-bank.example/verify?uid=zqhost',
+  // A phone number whose country code is glued to a link (found by the monkey test).
+  'https://track.example/u+45 86429753',
 ].join(' ');
 
 /** What a span of each kind must point at in the JSON. */
@@ -319,6 +333,7 @@ describe('monkey: privacy filter in front of the cloud', () => {
       }
       expect(json.replace(/\D/g, ''), 'phone number').not.toContain('41795551234');
       expect(json.replace(/\s/g, ''), 'IBAN').not.toContain('CH930076');
+      expect(json.replace(/\D/g, ''), 'phone glued to a link').not.toContain('86429753');
       const high = level === 'high';
       const parsed = JSON.parse(json) as { email: { from: { name: string } } };
       // At "high": names everywhere when Nano looked; without it, at least the sender name goes.

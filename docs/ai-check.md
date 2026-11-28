@@ -56,7 +56,10 @@ are its input and its lower limit.
      - **Links** of any scheme (`ftp://` too).
      - **Phone numbers** of at least 9 characters, in any script's digits (Arabic-Indic too),
        grouped with spaces, parentheses, any dash punctuation, the minus sign, dots (also middle
-       dots and bullets) or slashes.
+       dots and bullets) or slashes. A link glued to a number ("…/x+45 12345678") ends before
+       the country code, so it goes with the number (28 Nov 2026: the link took it and left 8
+       digits, too short for the pattern; `LINK_END` in `src/ai/patterns.ts`, shared with the
+       privacy filter).
      - **Dates stay:** real dates and year ranges ("19/11/2026", "2026-11-19", "2020–2025") match
        the phone pattern too, but deadlines are evidence. Only date shapes count: day and month
        with 1 or 2 digits and plausible values, in any script's digits; year ranges only for

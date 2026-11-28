@@ -152,6 +152,40 @@ describe('parseVerdict', () => {
 });
 
 describe('cleanAiText', () => {
+  it('removes a phone number whose country code is glued to a link', () => {
+    // Found by the monkey test: the link took "+45" with it, and the 8 digits left were too short
+    // for the phone pattern (Danish numbers have 8 digits).
+    for (const text of [
+      'Call https://evil.example/x+45 12345678 now.',
+      'Call https://evil.example/x+1 55512345 now.',
+      // A word right after the digits takes nothing: the "+1" still goes with them.
+      'Call https://evil.example/x+1 55512345call now.',
+      `Call www.evil.example/+45${String.fromCodePoint(0x200e)}12345678 now.`,
+    ]) {
+      const cleaned = cleanAiText(text);
+      expect(cleaned, text).not.toMatch(/12345678|55512345/);
+      expect(cleaned, text).not.toMatch(/evil/);
+    }
+    // Links still go first, so no other pattern breaks one up (review: with numbers or
+    // addresses first, these kept their paths).
+    for (const text of [
+      'See a123456789://evil.example/Qpath now.',
+      'See x1.234.567-89://evil.example/Qpath now.',
+      'See www.anna@evil.example/verify?uid=Q7f3a now.',
+    ]) {
+      expect(cleanAiText(text), text).toBe('See [removed] now.');
+    }
+    // A number inside a link, and a known address with digits, go and stay as before.
+    expect(cleanAiText('See https://evil.example/track/123456789012 now.')).toBe(
+      'See [removed] now.',
+    );
+    expect(
+      cleanAiText('Write to news2024@lumorabank.example.', {
+        knownAddresses: new Set(['news2024@lumorabank.example']),
+      }),
+    ).toBe('Write to news2024@lumorabank.example.');
+  });
+
   it('keeps dates and year ranges, which the phone pattern also matches', () => {
     // Found in review: deadlines are the evidence of a reason ("pay by 19/11/2026").
     const enDash = String.fromCodePoint(0x2013);

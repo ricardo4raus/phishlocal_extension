@@ -1221,3 +1221,10 @@ _To fill in near the submission._
   a crafted host that spells the filter's own stand-in marker and could borrow a real name's
   original. The last fix gives up a few correct highlights (a host the host rule cuts) rather
   than ever show a wrong original.
+- After the merge of PR #44, the old monkey find: replayed with the raw AI answer in the failure
+  message, the cause was a link glued to a phone number ("https://evil.example/x+45 12345678")
+  that took the country code with it; the 8 digits left were too short for the pattern. The
+  privacy filter had the same hole, and there the digits went to the cloud. Fixed in both with
+  one shared rule: a link ends before such a "+45" when a whole phone number follows. A first
+  try for the reader removed numbers before links; the review showed that this let a crafted
+  link like "a123456789://evil.example/path" keep its path, so it went back.

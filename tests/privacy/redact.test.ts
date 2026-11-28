@@ -818,6 +818,54 @@ describe('cloudData spans', () => {
     expect(spansOf(data, 'name')).toEqual([]);
   });
 
+  it('removes a phone number whose country code is glued to the end of a link', () => {
+    // Found by the monkey test in the AI answer reader, the same here: the link took "+45" with
+    // it and left 8 digits ("12345678", a Danish number) in the data sent to the cloud.
+    const body =
+      'Call https://evil.example/x+45 12345678 or evil.example/y+1 55512345, ' +
+      'see https://evil.example/?q=a+1&uid=7f3a too, and https://evil.example/a+1 2 more';
+    const data = cloudData(email({ sender: { name: '', address: '' }, bodyText: body }), [], []);
+    wellFormed(data);
+    expect(JSON.parse(data.json)).toMatchObject({
+      email: {
+        body:
+          'Call [link: evil.example][number] or [link: evil.example][number], ' +
+          'see [link: evil.example] too, and [link: evil.example] 2 more',
+      },
+    });
+    expect(spansOf(data, 'number')).toEqual([
+      ['[number]', '+45 12345678'],
+      ['[number]', '+1 55512345'],
+    ]);
+    // Digits that run on into an address: the address takes them, and the country code alone
+    // stays (no personal data). Digits running into a word or a host-like ending still go.
+    const runOn = cloudData(
+      email({
+        sender: { name: '', address: '' },
+        bodyText:
+          'Call https://evil.example/x+45 12345678@mail.example or ' +
+          'https://evil.example/x+1 55512345.com= or https://evil.example/x+1 55512345call',
+      }),
+      [],
+      [],
+    );
+    wellFormed(runOn);
+    expect(JSON.parse(runOn.json)).toMatchObject({
+      email: {
+        body:
+          'Call [link: evil.example]+45 [email]@mail.example or ' +
+          '[link: evil.example][number].com= or [link: evil.example][number]call',
+      },
+    });
+    expect(spansOf(data, 'link')).toEqual([
+      ['[link: evil.example]', 'https://evil.example/x'],
+      ['[link: evil.example]', 'evil.example/y'],
+      ['[link: evil.example]', 'https://evil.example/?q=a+1&uid=7f3a'],
+      // No phone number after it: the "+1" stays part of the link and goes with it.
+      ['[link: evil.example]', 'https://evil.example/a+1'],
+    ]);
+  });
+
   it('gives a placeholder that a later match cut into no span of its own', () => {
     // Found by the monkey test: "www.compte" becomes "[link: www.compte]" first, then the bare
     // link pattern reads "67.co.uk?[link:" up to the space. The text is as before; only the
