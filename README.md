@@ -10,7 +10,7 @@ as a fallback.
 > Your emails never leave your browser. PhishLocal uses on-device AI to spot phishing, explain
 > every red flag, and work offline, with a cloud only as fallback.
 
-Built for the Firebase #BuildHybridAI hackathon. **Status:** feature complete, version 0.1.1
+Built for the Firebase #BuildHybridAI hackathon. **Status:** feature complete, version 0.1.2
 ([releases](https://github.com/ricardo4raus/phishlocal_extension/releases)).
 
 - **Private by default:** every email is checked by Gemini Nano in Chrome, through Firebase AI

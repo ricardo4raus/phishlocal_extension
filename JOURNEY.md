@@ -1242,9 +1242,17 @@ _To fill in near the submission._
   (never tested), "still shows as dangerous" (only at least what the rules found), all 30 real
   test emails "from the mailbox" (28 were), and test numbers without the note that the tuning
   used the same set.
-- Continuous corners, like Apple's: cards, buttons and boxes now use CSS `corner-shape:
-squircle` (Chrome 139+, which PhishLocal needs anyway for Gemini Nano). A quarter circle meets
-  the straight edge with a jump in curvature; a superellipse tightens gradually. At the same
-  radius a squircle looked tighter in the screenshots, so the radii went from 12 and 8 px to 18
-  and 12 px. Pills, badges, circles and chips stay round: a capsule with squircle ends looks
-  flattened, and at 6 px nothing changes. The keyboard focus ring follows the shape.
+- Continuous corners, like Apple's (PR #48): cards, buttons and boxes now use the CSS property
+  `corner-shape` with `squircle` (Chrome 139+, which PhishLocal needs anyway for Gemini Nano). A
+  quarter circle meets the straight edge with a jump in curvature; a superellipse tightens
+  gradually. At the same radius a squircle looked tighter in the screenshots, so the radii went
+  from 12 and 8 px to 18 and 12 px. Pills, badges, circles and chips stay round: a capsule with
+  squircle ends looks flattened, and at 6 px nothing changes. The keyboard focus ring follows
+  the shape. The review moved the one-line tooltip to the chip radius (at 12 px it looked like a
+  pill) and the privacy level cards to the box radius, so they stay smaller than the card around
+  them.
+- Version 0.1.2 for the corners, so the judges' release looks like the demo video. The 0.1.1 zip
+  turned out to store its paths with backslashes (`assets\…`), as Windows PowerShell 5.1's
+  `Compress-Archive` writes them; unzip tools on macOS and Linux can turn those into file names
+  instead of folders, and Chrome then cannot load the extension. The 0.1.2 zip is built with
+  forward slashes, checked entry by entry.
