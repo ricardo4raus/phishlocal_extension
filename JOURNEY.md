@@ -1289,3 +1289,10 @@ _To fill in near the submission._
   headers in which the bank's domain passed DMARC, like a real email in Gmail, so it shows the
   confirmed sender and comes out safe. The pill after Chrome came back from the background still
   did not change; left as it is, and the README no longer says it does.
+
+### Sun 29 Nov 2026
+
+- The Chrome tests of the evening had run on the unzipped 0.1.2 release, not on the new build,
+  which explained why "Your" was still removed and the sample still "Suspicious". With the build
+  of `main`, "Your" stays and the harmless sample shows "Safe". Version 0.1.3 for the release
+  with these fixes (keep-alive, round scrolling boxes, sentence words, the confirmed sample).
