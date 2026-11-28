@@ -1280,3 +1280,6 @@ _To fill in near the submission._
   at once when it is shown again, so the reload starts before an email is opened. Keeping the
   model loaded in the background would need an offscreen document; whether the Prompt API works
   there is not documented, so it is not built for now.
+- "Your" was still removed in the next Chrome test, now in the subject too ("2 names"). Replayed
+  with the real code: the greeting rule now finds nothing in that sample; Gemini Nano itself had
+  listed "Your" as a name. Sentence words like it are now no name, whoever lists them.

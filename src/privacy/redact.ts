@@ -244,7 +244,10 @@ const normalizeLines = (text: string): string =>
     .map((line) => normalizeText(line))
     .join('\n');
 
-/** Words that start a sentence after a greeting ("Hello, Your statement…"): no name. */
+/**
+ * Words that start a sentence ("Hello, Your statement…"): no name, neither after a greeting nor
+ * in Gemini Nano's list.
+ */
 const SENTENCE_STARTS = new Set([
   'your',
   'you',
@@ -344,6 +347,9 @@ export function nameVariants(names: readonly string[]): string[] {
       const bare = part.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
       if (bare.length < 2 || !/\p{L}/u.test(bare)) continue;
       if (TITLES.includes(bare.toLowerCase())) continue;
+      // Gemini Nano listed "Your" as a name (the monthly statement sample, in Chrome on 28 Nov
+      // 2026), and every "Your" in the email went: such words are no name, whoever lists them.
+      if (SENTENCE_STARTS.has(bare.toLowerCase())) continue;
       variants.add(bare);
     }
   }
