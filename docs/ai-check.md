@@ -172,7 +172,13 @@ are its input and its lower limit.
      after crashes, or the load failed) shows "not loaded", and the next probe tries again. No
      probe runs while a check or the deep check's name search waits for or uses the model,
      before the warm-up ends, or without a downloaded model. Whether opening a session counts as
-     activity for Chrome's idle timer is not measured yet;
+     activity for Chrome's idle timer is not measured yet. Measured on 28 Nov 2026: while
+     Chrome's window was in the background, Chrome ran none of the panel's timers for 21 min
+     (no probe), and the model was gone afterwards (the next session took 457.8 s). So the panel
+     also looks at once when it is shown again (`visibilitychange`), and the reload starts before
+     the user opens an email. Keeping the model loaded while Chrome is in the background would
+     need the keep-alive outside the panel (an offscreen document; not built, the Prompt API's
+     availability there is not documented);
    - the panel first waits for the model to load (that can take minutes); after 1 s of waiting
      the status says "On-device model still loading… X s", that the rule checks are done (only if
      they ran) and that the AI result appears by itself (shorter waits show "running", so the

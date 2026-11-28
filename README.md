@@ -223,7 +223,10 @@ The other Firebase parts:
 - **Model load time is Chrome's.** The first load of Gemini Nano after a Chrome restart took
   minutes on the developer's machine (14 s after a PC restart). The panel shows the rule checks
   meanwhile and the AI verdict when it arrives; the cause is outside the extension
-  ([`docs/model-load-debugging.md`](docs/model-load-debugging.md)).
+  ([`docs/model-load-debugging.md`](docs/model-load-debugging.md)). While the side panel is open
+  and Chrome is in front, PhishLocal keeps the model loaded. While Chrome's window is in the
+  background, Chrome can pause the panel and unload the model; it loads again as soon as the
+  panel is shown, and the model status at the top says so.
 - **Automatic reading in Gmail on the web only.** Other mail apps work by pasting the email or its
   raw source. Reading Gmail depends on its page layout and its "Show original" page, neither of
   them a documented API; if Gmail changes them, pasting still works.

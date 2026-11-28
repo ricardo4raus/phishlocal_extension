@@ -1274,3 +1274,9 @@ _To fill in near the submission._
   stayed blank. Setting that box back to round corners in DevTools made it go away, so Chrome's
   `corner-shape` on a scrolling box is the cause. The two boxes that scroll (the data and the
   paste field) keep round corners now; cards and buttons stay squircles.
+- The keep-alive measured in Chrome (a console line per model session): after one probe at
+  20:48, none for 21 minutes while Chrome's window was in the background, then a session that
+  took 457.8 s. Chrome had paused the panel's timers and unloaded the model. The panel now looks
+  at once when it is shown again, so the reload starts before an email is opened. Keeping the
+  model loaded in the background would need an offscreen document; whether the Prompt API works
+  there is not documented, so it is not built for now.
