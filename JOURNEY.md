@@ -1270,3 +1270,7 @@ _To fill in near the submission._
   removed as a name. Not Gemini Nano: the greeting rule read "Hello,⏎⏎Your monthly statement"
   as "Hello, Your", because the filter joins all whitespace first. A name must now begin on the
   greeting's line, and words that start a sentence ("Your", "Ihre", "Votre" …) are none.
+- And a paint glitch: while the side panel was resized, parts of the "what will be sent" box
+  stayed blank. Setting that box back to round corners in DevTools made it go away, so Chrome's
+  `corner-shape` on a scrolling box is the cause. The two boxes that scroll (the data and the
+  paste field) keep round corners now; cards and buttons stay squircles.
