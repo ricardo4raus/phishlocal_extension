@@ -1258,3 +1258,11 @@ _To fill in near the submission._
   forward slashes, checked entry by entry, and published as a draft first. The release steps
   are now in the README ("Releasing"), with the `tar.exe` command and a check for backslashes,
   so the next zip is made the same way.
+- Testing the 0.1.2 draft in Chrome showed: the pill stayed green after Chrome had unloaded the
+  model or it had crashed, and the next check then waited for the whole load. Cause: the panel
+  only learned of an unload when a check used the model, and Chrome ends the model's service
+  after 5 min without activity even while the panel keeps a session open. Also, a check that got
+  no model quickly (Chrome refuses sessions after crashes) left the pill green. Now the panel
+  uses the model itself after 2 min without a check (a keep-alive, also its probe for the pill),
+  and any failed model load turns the pill to "not loaded". A new rule in the panel monkey ("no
+  green pill after a failed model load") failed on the old code at its sixth case.

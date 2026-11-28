@@ -143,6 +143,8 @@ export interface DeepCheck {
   shown(email: Email, findings: Finding[] | undefined, final?: boolean): void;
   /** No email is shown any more. */
   hidden(): void;
+  /** The data is being prepared: waiting for the model or for its name search. */
+  busy(): boolean;
 }
 
 const NOT_AVAILABLE = m.deepCheck.notAvailable;
@@ -965,6 +967,7 @@ export function createDeepCheck(elements: DeepCheckElements, deps: DeepCheckDeps
   }
 
   return {
+    busy: () => phase === 'preparing',
     shown(email, findings, final = true) {
       const key = JSON.stringify([email, findings ?? null]);
       if (shown?.key === key) {

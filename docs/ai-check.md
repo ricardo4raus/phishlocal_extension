@@ -163,6 +163,16 @@ are its input and its lower limit.
      a full load when Chrome had unloaded it (once measured: 249 s minutes after a 3.6 s load).
      So a load never runs inside the check's time limit, and the status says the check waits for
      the model;
+   - while the panel is open, it keeps the model loaded (`src/sidepanel/keep-alive.ts`, 28 Nov
+     2026): when no check has used the model for 2 min, the panel opens a session with the check's
+     settings itself, the same wait for the model as before a check. Chrome ends the model's
+     service process after 5 min without activity even while a session is open, so without this
+     the next check waited for a full load, and the pill said "ready" all the while. A probe
+     that has to wait shows "loading" in the pill; one that gets no model (Chrome refuses sessions
+     after crashes, or the load failed) shows "not loaded", and the next probe tries again. No
+     probe runs while a check or the deep check's name search waits for or uses the model,
+     before the warm-up ends, or without a downloaded model. Whether opening a session counts as
+     activity for Chrome's idle timer is not measured yet;
    - the panel first waits for the model to load (that can take minutes); after 1 s of waiting
      the status says "On-device model still loading… X s", that the rule checks are done (only if
      they ran) and that the AI result appears by itself (shorter waits show "running", so the
