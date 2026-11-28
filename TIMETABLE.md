@@ -85,9 +85,11 @@ Mark a task `[x]` as soon as it is done. Keep this file in sync with reality.
 
 ## Phase 6 · Submission
 
-- [ ] Fri 27.11. – README: setup, how it works, how Firebase AI Logic is used
+- [x] Fri 27.11. – README: setup, how it works, how Firebase AI Logic is used
       (first version with features, privacy, setup and checks written Mon 16.11; finish it
       with the AI check, the consent flow and judge testing instructions)
+      (done Sat 28.11: judges' instructions in PR #43; how it works, the Firebase AI Logic
+      table, test results, known limits and how it was built added)
 - [ ] Sat 28.11. – Demo video (max 3 min, English, public on YouTube, app running in Chrome;
       warm up the model before recording); Devpost description; thumbnail (3:2)
 - [ ] Sun 29.11. – Submit on Devpost, double-check every requirement

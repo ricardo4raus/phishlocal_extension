@@ -10,8 +10,15 @@ as a fallback.
 > Your emails never leave your browser. PhishLocal uses on-device AI to spot phishing, explain
 > every red flag, and work offline, with a cloud only as fallback.
 
-Built for the Firebase #BuildHybridAI hackathon. **Status:** feature complete; testing and polish
-until the submission (see [`TIMETABLE.md`](TIMETABLE.md)).
+Built for the Firebase #BuildHybridAI hackathon. **Status:** feature complete, version 0.1.1
+([releases](https://github.com/ricardo4raus/phishlocal_extension/releases)).
+
+- **Private by default:** every email is checked by Gemini Nano in Chrome, through Firebase AI
+  Logic. No email content leaves the device unless you send it to the cloud deep check.
+- **Cloud only with consent:** a deep check in the cloud on request, after a privacy filter on the
+  device removed personal data, and after the user saw exactly what goes.
+- **Explains every red flag** in plain words, in six languages; the on-device check needs no
+  network.
 
 ## Try it (for judges)
 
@@ -55,6 +62,69 @@ Nano, PhishLocal still shows the rule checks and offers the cloud deep check.
 
 To build it yourself with your own Firebase project, see [Setup](#setup).
 
+## How it works
+
+```text
+Email (Gmail or pasted)
+  │
+  ▼
+Rule checks: plain TypeScript, no network            ─► red flags
+  │  findings go into the prompt and are the verdict's lower limit
+  ▼
+Gemini Nano on the device                            ─► verdict, reasons, advice
+(Firebase AI Logic, ONLY_ON_DEVICE)
+  │  only on request, with the user's consent for this email
+  │  (recommended when Gemini Nano is missing or gave no answer)
+  ▼
+Privacy filter on the device ─► user sees the exact data ─► click on "Send to the cloud"
+  │
+  ▼
+Gemini in the cloud (Firebase AI Logic)              ─► second verdict
+```
+
+1. **Read:** the open Gmail email (sender, subject, text, links and the headers from Gmail's own
+   "Show original" page), or a pasted email or raw source.
+2. **Rules:** plain TypeScript checks find dangerous links, link text that names another domain,
+   lookalike domains, forged senders and pressure phrases ([`docs/rules.md`](docs/rules.md)).
+3. **AI on the device:** Gemini Nano gets the email and the rule findings as escaped data and
+   answers in a fixed JSON schema. The rules are the verdict's lower limit, so an email that talks
+   the AI into "safe" still shows at least what the rules found
+   ([`docs/ai-check.md`](docs/ai-check.md)).
+4. **Deep check (optional):** only on request. The privacy filter removes personal data on the
+   device, the panel shows exactly what will be sent, and only "Send to the cloud" sends it.
+
+### How Firebase AI Logic is used
+
+Every prompt goes through the Firebase AI Logic SDK (`firebase/ai`, Gemini Developer API as the
+cloud backend), in [`src/ai.ts`](src/ai.ts):
+
+| Task                                 | Where it runs                               | SDK call                                                                                                        |
+| ------------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| AI check of every email              | Gemini Nano, on the device                  | `getGenerativeModel` with `InferenceMode.ONLY_ON_DEVICE`, `generateContentStream`, `responseConstraint`         |
+| Finding names of people (level High) | Gemini Nano, on the device                  | `ONLY_ON_DEVICE`, `generateContent`, `responseConstraint`                                                       |
+| Deep check                           | Gemini in the cloud (Flash-Lite by default) | cloud model with `systemInstruction` and `responseJsonSchema`, `generateContent`                                |
+| Test prompt (developer builds only)  | on the device, cloud as fallback            | `InferenceMode.PREFER_ON_DEVICE` (or `ONLY_IN_CLOUD` with a switch); the panel shows `response.inferenceSource` |
+
+Why not `PREFER_ON_DEVICE` for real emails: it falls back to the cloud silently when the model
+is missing, and the SDK even sends `ONLY_ON_DEVICE` requests to the cloud when Chrome's Prompt
+API is missing. Both would send an email without consent. So real emails use `ONLY_ON_DEVICE`, a
+guard checks for the Prompt API right before each check, and a test through the SDK's browser
+build proves that the check never reaches the cloud without it. The cloud is a separate,
+explicit step.
+
+Before the first check, the panel loads (or, on a click, downloads) Gemini Nano with Chrome's
+Prompt API directly, so a model load does not count against the check's time limit.
+
+The other Firebase parts:
+
+- **App Check** guards the cloud calls. A browser extension has no attestation provider
+  (reCAPTCHA would load remote scripts), so a `CustomProvider` gets its tokens from PhishLocal's
+  token server: a callable **Cloud Function** ([`functions/`](functions/)) for **anonymous
+  Firebase Auth** users, with daily limits in **Firestore**. It is asked only after the click on
+  "Send to the cloud", and never gets email content.
+- **Remote Config** sets the cloud model (from an allow-list), the time limits and extra
+  guidance for the AI, without a new release. The prompt's security rules stay in the code.
+
 ## What it does today
 
 - **Side panel** (Chrome Manifest V3): click the toolbar icon to open it. After the first install
@@ -70,9 +140,9 @@ To build it yourself with your own Firebase project, see [Setup](#setup).
   Links keep their real targets from the copied formatting. Five made-up sample emails are there
   too, for a try without phishing at hand.
 - **Sender checks from the headers:** for Gmail automatically; for other mail apps, paste the
-  raw source ("View source") and PhishLocal also reads the headers: whether SPF, DKIM and DMARC passed, and where
-  replies go. A forged sender whose domain says "not from us" (DMARC failed) is flagged as
-  danger.
+  raw source ("View source") and PhishLocal also reads the headers: whether SPF, DKIM and DMARC
+  passed, and where replies go. A forged sender whose domain says "not from us" (DMARC failed)
+  is flagged as danger.
 - **Red flags without AI:** rule checks list what is suspicious and why, in one sentence each.
   Dangerous links, link text that names a different domain than the real target, lookalike
   domains such as `paypa1.com`, a sender name that claims another domain or brand, invisible
@@ -80,9 +150,10 @@ To build it yourself with your own Firebase project, see [Setup](#setup).
   Italian and Portuguese.
   All rules: [`docs/rules.md`](docs/rules.md).
 - **AI verdict, on the device:** Gemini Nano rates every shown email (safe, suspicious,
-  dangerous) with up to five reasons and one piece of advice, in the panel's language. The rule checks
-  are its lower limit, so an email that talks the AI into "safe" still shows as dangerous. How it
-  works and how it resists prompt injection: [`docs/ai-check.md`](docs/ai-check.md).
+  dangerous) with up to five reasons and one piece of advice, in the panel's language. The rule
+  checks are its lower limit, so an email that talks the AI into "safe" still shows at least
+  what the rules found. How it works and how it resists prompt injection:
+  [`docs/ai-check.md`](docs/ai-check.md).
 - **Traffic light at the top:** green, yellow or red, each with its own symbol and word. It stays
   grey ("Checking…") until the AI has answered. When the rules found a red flag and the AI takes
   longer than 10 s, or Chrome is still loading the model, the rules' verdict shows meanwhile.
@@ -96,10 +167,18 @@ To build it yourself with your own Firebase project, see [Setup](#setup).
   (the default) keeps names, so the cloud sees whether an email was written for you or for
   everyone. The panel shows exactly what will be sent; only "Send to the cloud" sends it.
   Details: [`docs/ai-check.md`](docs/ai-check.md#deep-check-in-the-cloud).
-- **Hybrid AI:** a test prompt runs through Firebase AI Logic with
-  `InferenceMode.PREFER_ON_DEVICE`. Gemini Nano answers on the device; the cloud (Gemini
-  Developer API) is the fallback. The panel loads the on-device model when it opens and shows
-  where each prompt ran.
+- **Hybrid AI with Firebase AI Logic:** Gemini Nano on the device for every email, Gemini in the
+  cloud only for the deep check (see
+  [How Firebase AI Logic is used](#how-firebase-ai-logic-is-used)). The panel loads the on-device
+  model when it opens, shows its state in the top bar ("On-device AI ready"), and says in every
+  result where the check ran.
+- **Tuned on a test set:** 53 emails in six languages, kept outside the repo: 23 phishing (from
+  a public phishing corpus, a phishing simulation, and made-up ones) and 30 real ones (28 from
+  the developer's mailbox, 2 made up). PhishLocal found 22 of the 23 phishing emails and raised
+  2 false alarms on the 30 real ones, with a median AI time of 4.5 s per email on the
+  developer's machine. PhishLocal was tuned on the same set, so these numbers are optimistic for
+  new emails.
+  Details: [`docs/test-results.md`](docs/test-results.md).
 - **Settings without a new release:** Firebase Remote Config sets the cloud model (from an
   allow-list), the time limits and extra guidance for the AI, all checked on arrival and with
   defaults in the code. The prompt's security rules stay in the code. Details:
@@ -138,6 +217,24 @@ To build it yourself with your own Firebase project, see [Setup](#setup).
 - Permissions: the side panel, and Gmail only (`https://mail.google.com/*`). The `scripting`
   permission is used once after an install or update, to start PhishLocal's Gmail script in
   Gmail tabs that were already open, so you don't have to reload Gmail.
+
+## Known limits
+
+- **Model load time is Chrome's.** The first load of Gemini Nano after a Chrome restart took
+  minutes on the developer's machine (14 s after a PC restart). The panel shows the rule checks
+  meanwhile and the AI verdict when it arrives; the cause is outside the extension
+  ([`docs/model-load-debugging.md`](docs/model-load-debugging.md)).
+- **Automatic reading in Gmail on the web only.** Other mail apps work by pasting the email or its
+  raw source. Reading Gmail depends on its page layout and its "Show original" page, neither of
+  them a documented API; if Gmail changes them, pasting still works.
+- **Chrome on a computer only** (no mobile), on hardware that runs Gemini Nano. Without Gemini
+  Nano, the rule checks and the cloud deep check still work.
+- **Languages:** Chrome supports Gemini Nano's answers in English, German, French and Spanish
+  (and Japanese); Italian and Portuguese answers are experimental, and the panel says so. No
+  translation has been checked by a native speaker yet.
+- **Not a guarantee:** one phishing email of the test set was still missed, and a check can end
+  without an AI answer (2 of 53 in the last test run). Then the panel shows the rules' verdict or
+  "Not checked by AI", never "safe".
 
 ## Setup
 
@@ -247,23 +344,34 @@ open `chrome-extension://<extension id>/src/dev/batch/index.html`, pick a folder
 with the on-device model; "Save results.csv" downloads the verdicts, times and reasons. Nothing
 is sent anywhere, and release builds do not contain the page.
 
-| Path                   | Contents                          |
-| ---------------------- | --------------------------------- |
-| `manifest.json`        | Extension manifest                |
-| `src/sidepanel/`       | Side panel UI                     |
-| `src/content/`         | Gmail content script              |
-| `src/paste/`           | Pasted-email parsing and samples  |
-| `src/ai/`, `src/ai.ts` | AI check (prompt, verdict, model) |
-| `src/raw/`             | Raw email and header parsing      |
-| `src/rules/`           | Rule checks                       |
-| `src/dev/batch/`       | Batch check (dev builds only)     |
-| `src/firebase.ts`      | Firebase and App Check            |
-| `src/token-server.ts`  | Token server client               |
-| `functions/`           | Token server (Cloud Function)     |
-| `tests/`               | Vitest tests                      |
-| `docs/`                | Documentation                     |
+| Path                                      | Contents                               |
+| ----------------------------------------- | -------------------------------------- |
+| `manifest.json`                           | Extension manifest                     |
+| `src/sidepanel/`                          | Side panel UI                          |
+| `src/content/`                            | Gmail content script                   |
+| `src/paste/`                              | Pasted-email parsing and samples       |
+| `src/ai/`, `src/ai.ts`                    | AI check (prompt, verdict, model)      |
+| `src/raw/`                                | Raw email and header parsing           |
+| `src/rules/`                              | Rule checks                            |
+| `src/privacy/`                            | Privacy filter for the deep check      |
+| `src/i18n/`                               | Panel texts in six languages           |
+| `src/welcome/`                            | Welcome page after the install         |
+| `src/dev/batch/`                          | Batch check (dev builds only)          |
+| `src/firebase.ts`                         | Firebase, App Check and Auth           |
+| `src/remote-config.ts`, `src/settings.ts` | Remote Config and its checked settings |
+| `src/token-server.ts`                     | Token server client                    |
+| `functions/`                              | Token server (Cloud Function)          |
+| `tests/`                                  | Vitest tests                           |
+| `docs/`                                   | Documentation                          |
 
-How the project is built, and why: [`JOURNEY.md`](JOURNEY.md). Plan:
+## How it was built
+
+Built during the hackathon: the first commit is from 14 Nov 2026, and the git history shows every
+step since. Written with Claude Code as an AI coding assistant: after the first setup commit,
+each task started with a short plan, then small commits on a feature branch, a pull request with
+a review, and a merge commit. Runtime dependencies: the Firebase JS SDK, parse5 (HTML),
+postal-mime (raw emails) and tldts (Public Suffix List). How the project was built, and why:
+[`JOURNEY.md`](JOURNEY.md). Plan:
 [`TIMETABLE.md`](TIMETABLE.md).
 
 ## License
