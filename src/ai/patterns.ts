@@ -13,7 +13,7 @@ export const EMAIL_ADDRESS = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
  * katakana middle dot) or slashes. Other characters ("|", "[") split a number: no filter can
  * know every separator, and adding commas would remove amounts like "12,345.67 EUR".
  */
-const GROUPING = String.raw`\p{Pd} ()./\u2212\u00b7\u2022\u2027\u2219\u30fb\u2044\u2215`;
+export const GROUPING = String.raw`\p{Pd} ()./\u2212\u00b7\u2022\u2027\u2219\u30fb\u2044\u2215`;
 export const PHONE_NUMBER = new RegExp(String.raw`\+?\p{Nd}[\p{Nd}${GROUPING}]{7,}\p{Nd}`, 'gu');
 
 /**

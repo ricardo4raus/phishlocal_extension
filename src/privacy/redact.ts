@@ -14,7 +14,7 @@
  * Raw headers never go: they hold the user's address and server IP addresses. Of the headers,
  * only the sender check results (pass/fail and signing domains) and the Reply-To domains go.
  */
-import { isPhoneNumber, normalizeText, PHONE_NUMBER } from '../ai/patterns';
+import { GROUPING, isPhoneNumber, normalizeText, PHONE_NUMBER } from '../ai/patterns';
 import { PROMPT_LIMITS, randomMarker } from '../ai/prompt';
 import { type Email, FIELD_LIMITS, MAX_BODY_CHARS } from '../email';
 import type { Finding } from '../rules';
@@ -65,9 +65,10 @@ const ANY_ADDRESS = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]*(?:\.[\p{L}\p{N}-]*)*/gu;
  * Where a link ends: at white space, or before a country code glued to its end when a phone number
  * goes on after a space ("…/x+45 12345678"). Without that, the link took "+45" with it and left 8
  * digits, too short for the phone pattern, in the data (found by the monkey test, 28 Nov 2026).
- * Nothing of the link escapes: it could not go on past that space anyway.
+ * Only when what follows is long enough for the phone pattern (so the "+45" goes with the number);
+ * otherwise ("…/a+1 2") the "+1" stays part of the link and goes with it.
  */
-const LINK_END = String.raw`(?=\+\p{Nd}{1,3} \p{Nd}|\s|$)`;
+const LINK_END = String.raw`(?=\+\p{Nd}{1,3} \p{Nd}[\p{Nd}${GROUPING}]{6,}\p{Nd}|\s|$)`;
 
 /** A link with a scheme ("https://", "ftp://") or "www.", as `FULL_URL`, ending at {@link LINK_END}. */
 const FULL_LINK = new RegExp(String.raw`(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+?` + LINK_END, 'giu');

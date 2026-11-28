@@ -823,14 +823,14 @@ describe('cloudData spans', () => {
     // it and left 8 digits ("12345678", a Danish number) in the data sent to the cloud.
     const body =
       'Call https://evil.example/x+45 12345678 or evil.example/y+1 55512345, ' +
-      'see https://evil.example/?q=a+1&uid=7f3a too';
+      'see https://evil.example/?q=a+1&uid=7f3a too, and https://evil.example/a+1 2 more';
     const data = cloudData(email({ sender: { name: '', address: '' }, bodyText: body }), [], []);
     wellFormed(data);
     expect(JSON.parse(data.json)).toMatchObject({
       email: {
         body:
           'Call [link: evil.example][number] or [link: evil.example][number], ' +
-          'see [link: evil.example] too',
+          'see [link: evil.example] too, and [link: evil.example] 2 more',
       },
     });
     expect(spansOf(data, 'number')).toEqual([
@@ -841,6 +841,8 @@ describe('cloudData spans', () => {
       ['[link: evil.example]', 'https://evil.example/x'],
       ['[link: evil.example]', 'evil.example/y'],
       ['[link: evil.example]', 'https://evil.example/?q=a+1&uid=7f3a'],
+      // No phone number after it: the "+1" stays part of the link and goes with it.
+      ['[link: evil.example]', 'https://evil.example/a+1'],
     ]);
   });
 
