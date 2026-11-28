@@ -1255,4 +1255,6 @@ _To fill in near the submission._
   turned out to store its paths with backslashes (`assets\…`), as Windows PowerShell 5.1's
   `Compress-Archive` writes them; unzip tools on macOS and Linux can turn those into file names
   instead of folders, and Chrome then cannot load the extension. The 0.1.2 zip is built with
-  forward slashes, checked entry by entry.
+  forward slashes, checked entry by entry, and published as a draft first. The release steps
+  are now in the README ("Releasing"), with the `tar.exe` command and a check for backslashes,
+  so the next zip is made the same way.

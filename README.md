@@ -344,6 +344,46 @@ open `chrome-extension://<extension id>/src/dev/batch/index.html`, pick a folder
 with the on-device model; "Save results.csv" downloads the verdicts, times and reasons. Nothing
 is sent anywhere, and release builds do not contain the page.
 
+**Releasing** (PowerShell; `X.Y.Z` stands for the new version):
+
+1. On a branch from `main` (`chore/vX.Y.Z`): `npm version X.Y.Z --no-git-tag-version` (sets
+   `package.json` and `package-lock.json`), then set the same `"version"` in `manifest.json` and
+   in the README's status line. Pull request, CI, merge.
+2. On the updated `main`, build and test the release build. `npm run check` builds `dist/` and
+   runs the tests on it (no debug token, no remote code), so a dev build left in `dist/` by
+   `npm run dev` cannot slip into the zip:
+
+   ```powershell
+   git switch main; git pull; npm run check
+   ```
+
+3. Zip the contents of `dist/` with Windows' `tar.exe`, **not** `Compress-Archive`: Windows
+   PowerShell 5.1's `Compress-Archive` stores the paths with backslashes (`assets\…`), which some
+   unzip tools on macOS and Linux turn into file names instead of folders (the 0.1.1 zip had
+   this). Then check that no entry has a backslash:
+
+   ```powershell
+   Push-Location dist; tar.exe -a -c -f ..\phishlocal-X.Y.Z.zip *; Pop-Location
+   Add-Type -AssemblyName System.IO.Compression.FileSystem
+   $zip = [IO.Compression.ZipFile]::OpenRead("$PWD\phishlocal-X.Y.Z.zip")
+   @($zip.Entries | Where-Object FullName -match '\\').Count   # must be 0
+   $zip.Dispose()
+   ```
+
+4. Create the release as a draft. `--target` needs the full commit hash (a short one fails with
+   HTTP 422):
+
+   ```powershell
+   gh release create vX.Y.Z phishlocal-X.Y.Z.zip --draft --target (git rev-parse HEAD) --title "PhishLocal X.Y.Z" --notes-file notes.md
+   ```
+
+   `notes.md` (written outside the repo, or deleted afterwards) says what is new since the last
+   release and which commit was built, like the earlier releases.
+
+5. Download the zip from the draft, unzip it, load it in Chrome ("Load unpacked") and check the
+   panel. Then publish the draft on GitHub: only then is the tag created and the release becomes
+   "latest", which the judges' instructions link to.
+
 | Path                                      | Contents                               |
 | ----------------------------------------- | -------------------------------------- |
 | `manifest.json`                           | Extension manifest                     |

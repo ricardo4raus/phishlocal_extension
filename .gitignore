@@ -8,6 +8,9 @@ dist-judges
 coverage
 *.log
 
+# Release zips (README, "Releasing"); they go to GitHub releases, not into the repo
+phishlocal-*.zip
+
 # "Pack extension" in chrome://extensions writes a private key and a package
 *.pem
 *.crx
