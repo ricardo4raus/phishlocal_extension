@@ -127,14 +127,27 @@ PhishLocal was tuned on the same set, so these numbers are optimistic for new em
 
 ## Accomplishments that I'm proud of
 
-NOTE: Yours to write. Facts you could pick from:
+NOTE: Drafted from facts in JOURNEY.md. The feelings are my guess: change anything that is not
+true for you.
 
-- NOTE: every email checked on the device, nothing sent without consent
-- NOTE: the cloud deep check shows the exact data before sending
-- NOTE: 22 of 23 phishing emails found in the test set
-- NOTE: six languages
-- NOTE: the model-load cause found with a Chrome trace
-- NOTE: 1,263 tests
+- **A real product, not only a demo.** In about two weeks, I went from an idea to an extension
+  that you can install from a release, open next to Gmail and use on your own emails.
+- **The privacy promise held, even when a shortcut was easier.** `PREFER_ON_DEVICE` would have
+  been one line. I kept every email on the device and made the cloud a step that only you can
+  start, after you see exactly what will be sent.
+- **It catches phishing.** In my test set it found 22 of 23 phishing emails, with only 2 false
+  alarms on 30 real ones. One of the phishing emails was my own phishing simulation, with a
+  `googIe` link that looks like the real thing.
+- **Not giving up on the slow model load.** For days, the first check after a Chrome restart took
+  minutes, and every theory turned out wrong. I kept measuring until a Chrome trace showed the
+  real cause, deep in the graphics driver.
+- **Made for everyone, not only for IT people.** The panel explains each red flag in plain words,
+  in six languages, without terms like SPF or DKIM. You should not need to work in IT security
+  to understand why an email is dangerous.
+- **My own logo.** I designed the smiling koi in the house myself, glitter and diamond teeth
+  included.
+- **Built the way a team would build it.** Every change had a plan, its own branch, a review and
+  a pull request, and 1,263 automated tests check the code on every change.
 
 ## What I learned
 
