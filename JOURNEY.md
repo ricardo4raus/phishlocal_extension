@@ -1311,6 +1311,7 @@ _To fill in near the submission._
 - The German texts are checked by a native speaker (Ricardo). README and the project brief now say
   so; French, Spanish, Italian and Portuguese are still unchecked.
 - Devpost thumbnail (`design/devpost-thumbnail.png`, 3:2): the logo, the pitch and the side panel
-  with a dangerous result for the bank sample, rendered from HTML with headless Chrome.
+  with a dangerous result for the bank sample, cropped and zoomed so it stays readable at
+  Devpost's card size, rendered from HTML with headless Chrome.
 - Demo video script (`docs/demo-video.md`): eight scenes in under 3 minutes, and what to prepare,
   above all a Gmail inbox without private emails on screen and the panel set to English.

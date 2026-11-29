@@ -5,7 +5,9 @@
   Devpost thumbnail (3:2). Render: chrome --headless=new --disable-gpu --force-device-scale-factor=2
   --hide-scrollbars --window-size=1200,800 --screenshot=devpost-thumbnail.png devpost-thumbnail.html
   The panel picture is the side panel's own HTML and CSS, filled by hand with the "bank account
-  locked" sample and the panel's English texts (the two AI reasons are written in Gemini Nano's style).
+  locked" sample and the panel's English texts (the AI reason is written in Gemini Nano's style),
+  cropped to the top bar, the verdict and the first red flag, and zoomed 1.6 times so that it stays
+  readable at Devpost's card size.
 -->
     <meta charset="utf-8" />
     <style>
@@ -25,7 +27,7 @@
       }
       .left {
         flex: 1;
-        padding: 0 40px 0 72px;
+        padding: 0 32px 0 64px;
       }
       .logo {
         width: 230px;
@@ -56,7 +58,7 @@
         gap: 14px;
       }
       li {
-        font-size: 25px;
+        font-size: 23px;
         display: flex;
         align-items: center;
         gap: 14px;
@@ -75,34 +77,20 @@
         color: #9fb1dd;
       }
       .right {
-        width: 430px;
-        height: 800px;
-        position: relative;
-        margin-right: 56px;
+        width: 512px;
+        margin-right: 48px;
       }
       .frame {
-        position: absolute;
-        top: 56px;
-        left: 0;
-        width: 380px;
-        height: 744px;
+        width: 512px;
+        height: 610px;
         overflow: hidden;
-        border-radius: 22px 22px 0 0;
+        border-radius: 28px;
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
         background: #f3f4f6;
       }
       .frame img {
-        width: 500px;
+        width: 600px;
         display: block;
-      }
-      .frame::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 90px;
-        background: linear-gradient(transparent, #01184b);
       }
     </style>
   </head>
