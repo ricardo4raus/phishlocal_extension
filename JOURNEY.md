@@ -18,8 +18,8 @@ _Draft based on Ricardo's planning notes. Ricardo: review, and add your own expe
 
 - I was looking for real problems that people have and that an app could solve, and came across
   the Firebase #BuildHybridAI hackathon.
-- I'm an IT apprentice (application development) in Zurich and work mostly in IT security, where
-  phishing is one of the most common threats. A phishing checker was a natural fit.
+- I work in IT security, where phishing is one of the most common threats. A phishing checker was
+  a natural fit.
 - Most phishing checkers send your email or its links to a server. But email is private: sending
   every email to a cloud AI to check it defeats the purpose. Chrome now ships Gemini Nano
   on-device, and Firebase AI Logic can run a prompt on-device first and use the cloud only as a
@@ -1321,3 +1321,6 @@ _To fill in near the submission._
   recognizer (faster-whisper, outside the repo) checked the narration. The voice is Ricardo's own,
   cloned with ElevenLabs, because English is not his first language. 2:17, public on YouTube:
   https://youtu.be/i5VHoGCjkoI
+- Checked the submission against the official rules: all requirements are met. The rules forbid
+  personal data in the repository, so the Inspiration section no longer names the place of work.
+  The YouTube channel got a profile picture and a banner in the logo's colours.
