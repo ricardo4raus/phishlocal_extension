@@ -98,7 +98,7 @@ consent. So the cloud check is a separate step that only you can start.
 dependencies besides Firebase: parse5 (HTML), postal-mime (raw emails) and tldts (Public Suffix
 List).
 
-**Tested:** 1,263 automated tests, including tests on the build output (no remote code, no
+**Tested:** more than 1,200 automated tests, including tests on the build output (no remote code, no
 secrets) and monkey tests that throw random hostile input at the parsers, the privacy filter and
 the whole side panel. On a set of 53 real and phishing emails in six languages, PhishLocal found
 22 of 23 phishing emails, with 2 false alarms on 30 real ones and a median AI time of 4.5 s.
@@ -137,7 +137,7 @@ PhishLocal was tuned on the same set, so these numbers are optimistic for new em
   to understand why an email is dangerous.
 - **My own logo.** I designed the smiling koi in the house myself.
 - **Built the way a team would build it.** Every change had a plan, its own branch, a review and
-  a pull request, and 1,263 automated tests check the code on every change.
+  a pull request, and more than 1,200 automated tests check the code on every change.
 
 ## What I learned
 

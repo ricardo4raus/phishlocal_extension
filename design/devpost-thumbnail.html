@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--
+  Devpost thumbnail (3:2). Render: chrome --headless=new --disable-gpu --force-device-scale-factor=2
+  --hide-scrollbars --window-size=1200,800 --screenshot=devpost-thumbnail.png devpost-thumbnail.html
+  The panel picture is the side panel's own HTML and CSS, filled by hand with the "bank account
+  locked" sample and the panel's English texts (the AI reason is written in Gemini Nano's style),
+  cropped to the top bar, the verdict and the first red flag, and zoomed 1.6 times so that it stays
+  readable at Devpost's card size.
+-->
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        width: 1200px;
+        height: 800px;
+        overflow: hidden;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        background: radial-gradient(circle at 80% 20%, #123a8c 0, #01184b 60%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+      }
+      .left {
+        flex: 1;
+        padding: 0 32px 0 64px;
+      }
+      .logo {
+        width: 230px;
+        height: 230px;
+        display: block;
+        border-radius: 52px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+      h1 {
+        font-size: 84px;
+        margin: 22px 0 4px;
+        letter-spacing: -1px;
+        font-weight: 700;
+      }
+      .tag {
+        font-size: 36px;
+        line-height: 1.25;
+        margin: 0 0 36px;
+        color: #fa9125;
+        font-weight: 600;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      li {
+        font-size: 23px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      li::before {
+        content: '';
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #fa9125;
+        flex: none;
+      }
+      .foot {
+        margin-top: 32px;
+        font-size: 20px;
+        color: #9fb1dd;
+      }
+      .right {
+        width: 512px;
+        margin-right: 48px;
+      }
+      .frame {
+        width: 512px;
+        height: 610px;
+        overflow: hidden;
+        border-radius: 28px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        background: #f3f4f6;
+      }
+      .frame img {
+        width: 600px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="left">
+      <img class="logo" src="logo.svg" alt="" />
+      <h1>PhishLocal</h1>
+      <p class="tag">Phishing checks that stay<br />on your device.</p>
+      <ul>
+        <li>Gemini Nano checks every email in Chrome</li>
+        <li>Explains every red flag in plain words</li>
+        <li>Cloud only with your consent</li>
+      </ul>
+      <div class="foot">Chrome extension for Gmail</div>
+    </div>
+    <div class="right">
+      <div class="frame"><img src="devpost-thumbnail-panel.png" alt="" /></div>
+    </div>
+  </body>
+</html>
