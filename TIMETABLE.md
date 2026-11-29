@@ -94,22 +94,22 @@ Mark a task `[x]` as soon as it is done. Keep this file in sync with reality.
       warm up the model before recording); Devpost description; thumbnail (3:2)
       (done Sun 29.11: video https://youtu.be/i5VHoGCjkoI, 2:17; description in
       `docs/devpost.md`; thumbnail in `design/devpost-thumbnail.png`)
-- [ ] Sun 29.11. – Submit on Devpost, double-check every requirement
+- [x] Sun 29.11. – Submit on Devpost, double-check every requirement (submitted Sun 29.11)
 - [ ] Mon 30.11. – Buffer day only. Deadline 23:00 Swiss time.
 
 ## Devpost submission requirements (checklist)
 
-- [ ] Working demo (hosted URL encouraged)
+- [x] Working demo (hosted URL encouraged)
 - [x] Text description: how Firebase AI Logic is used, features, value proposition
 - [x] Public GitHub/GitLab repo: all source code + setup instructions, Firebase AI Logic actually
       imported and called at runtime, open-source license visible in About
 - [x] Repo and README describe the value proposition
 - [ ] Repo stays public and the project stays testable until the end of judging (16 Dec 2026)
-- [ ] No PII, production API keys or project secrets in the repo, submission form or testing
+- [x] No PII, production API keys or project secrets in the repo, submission form or testing
       instructions (App Check debug tokens are accepted in submissions; never commit one)
 - [x] Summary of what was built during the submission period (from 11 Nov); mention AI coding
       assistants and any pre-existing code
 - [x] Testing instructions: how judges install the extension and set up Firebase
-- [ ] Submission form: platform Web (Chrome) selected
+- [x] Submission form: platform Web (Chrome) selected
 - [x] Demo video ≤ 3 min, public on YouTube, English or English subtitles
-- [ ] Project free of charge, all materials in English
+- [x] Project free of charge, all materials in English

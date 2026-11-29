@@ -1324,3 +1324,7 @@ _To fill in near the submission._
 - Checked the submission against the official rules: all requirements are met. The rules forbid
   personal data in the repository, so the Inspiration section no longer names the place of work.
   The YouTube channel got a profile picture and a banner in the logo's colours.
+- Submitted on Devpost, a day before the deadline: platform Web (Chrome), the text from
+  `docs/devpost.md` (with a made-up lookalike domain instead of a real brand's), six gallery images
+  in 3:2 (four of them screenshots from the recordings, plus the thumbnail and a "How it works"
+  diagram), the video, the release as the test build and the testing instructions.
