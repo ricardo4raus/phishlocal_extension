@@ -1,5 +1,29 @@
 # Demo video script
 
+**Published version:** https://youtu.be/i5VHoGCjkoI (2:17). It was edited from two screen
+recordings (the panel with the samples, and a Gmail check with a made-up email) and follows the
+narration below, one line per scene. The narration is the developer's own voice, cloned with
+ElevenLabs. The plan further down was the starting point.
+
+| Scene        | Narration                                                                                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title        | Phishing is one of the most common threats in IT security. Many phishing checkers send your whole email to a server. That works, but your private emails leave your device. PhishLocal checks them right in your browser. |
+| AI ready     | PhishLocal is a Chrome extension with a side panel. It uses Gemini Nano, the AI model built into Chrome, through Firebase AI Logic. Every email is checked on the device only, and nothing is sent anywhere.              |
+| Gmail        | While the panel is open, every email you open in Gmail is checked automatically.                                                                                                                                          |
+| Checking     | PhishLocal reads the sender, the text and every link, and it loads the sender checks from Gmail itself.                                                                                                                   |
+| Safe         | This one is from a confirmed sender, so it looks safe.                                                                                                                                                                    |
+| Paste        | Now a phishing email.                                                                                                                                                                                                     |
+| Dangerous    | Gemini Nano calls it dangerous and explains why in plain words. The link says lumorabank dot example, but it really goes somewhere else.                                                                                  |
+| Red flags    | Rule checks find the same thing in milliseconds, without any AI.                                                                                                                                                          |
+| Deep check   | If you want a second opinion, you can ask for a deep check in the cloud.                                                                                                                                                  |
+| What is sent | Before anything is sent, a privacy filter on the device removes email addresses, numbers and link paths. You can see exactly what will be sent.                                                                           |
+| Send         | Only this click sends it to Gemini in the cloud, again through Firebase AI Logic.                                                                                                                                         |
+| Cloud result | The cloud agrees: dangerous.                                                                                                                                                                                              |
+| Languages    | PhishLocal speaks six languages: English, German, French, Spanish, Italian and Portuguese. The AI answers in your language, whatever language the email is in.                                                            |
+| End          | PhishLocal. Your emails never leave your browser. The code is open source on GitHub.                                                                                                                                      |
+
+## Plan
+
 For the Devpost submission: at most 3 minutes, English, public on YouTube, PhishLocal running
 in Chrome. This script runs about 2:45, so there is room for pauses. The voice-over has about
 380 words, a calm pace of 140 words a minute.
