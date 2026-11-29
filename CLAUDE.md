@@ -33,7 +33,8 @@ explain every red flag, and work offline, with a cloud only as fallback."
   `tests/i18n.test.ts` keep the others complete); `index.html` marks its text with `data-t`.
   On-device answers in it and pt are experimental (Chrome: "output quality cannot be
   guaranteed"; supported are de, en, es, fr, ja; measured 17 Nov 2026), and the panel says so.
-  No translation has been checked by a native speaker yet. English on purpose: dev-only parts
+  Ricardo, a native German speaker, checked the German texts (by 29 Nov 2026); French, Spanish,
+  Italian and Portuguese have not been checked by a native speaker yet. English on purpose: dev-only parts
   (developer tools), the sample labels, the rules' own messages (the prompt and the English panel
   use them; other languages show the dictionary's sentence per rule), and an SDK's own error
   message in tier 3 (our engine reasons go through `localDetail()`).

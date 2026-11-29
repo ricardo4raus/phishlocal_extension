@@ -160,8 +160,8 @@ PhishLocal was tuned on the same set, so these numbers are optimistic for new em
   the web would be next.
 - **Attachments and QR codes.** PhishLocal checks the text, the links and the sender. It does not
   look into attachments or images yet, and phishing hides there more and more.
-- **Native speakers for the translations.** The panel speaks six languages, but no native speaker
-  has checked the texts for some languages yet.
+- **Native speakers for the translations.** The panel speaks six languages, but only the German
+  texts have been checked by a native speaker yet.
 
 ## Built during the hackathon
 

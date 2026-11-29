@@ -1305,3 +1305,8 @@ _To fill in near the submission._
 - Devpost description drafted in `docs/devpost.md`, one block per form field, from the README,
   the test results and this file. Inspiration, Accomplishments and What's next stay Ricardo's to
   write or rewrite.
+- Ricardo rewrote the Devpost draft in his own words (Inspiration, parts of What it does,
+  Accomplishments, What's next), and the rest was brought closer to his style: "you" and "I"
+  instead of "the user" and "we", short sentences, no semicolons or long dashes.
+- The German texts are checked by a native speaker (Ricardo). README and the project brief now say
+  so; French, Spanish, Italian and Portuguese are still unchecked.
