@@ -233,8 +233,8 @@ The other Firebase parts:
 - **Chrome on a computer only** (no mobile), on hardware that runs Gemini Nano. Without Gemini
   Nano, the rule checks and the cloud deep check still work.
 - **Languages:** Chrome supports Gemini Nano's answers in English, German, French and Spanish
-  (and Japanese); Italian and Portuguese answers are experimental, and the panel says so. No
-  translation has been checked by a native speaker yet.
+  (and Japanese); Italian and Portuguese answers are experimental, and the panel says so. The German
+  texts were checked by a native speaker; French, Spanish, Italian and Portuguese not yet.
 - **Not a guarantee:** one phishing email of the test set was still missed, and a check can end
   without an AI answer (2 of 53 in the last test run). Then the panel shows the rules' verdict or
   "Not checked by AI", never "safe".
