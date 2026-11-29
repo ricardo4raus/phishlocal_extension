@@ -127,25 +127,15 @@ PhishLocal was tuned on the same set, so these numbers are optimistic for new em
 
 ## Accomplishments that I'm proud of
 
-NOTE: Drafted from facts in JOURNEY.md. The feelings are my guess: change anything that is not
-true for you.
-
 - **A real product, not only a demo.** In about two weeks, I went from an idea to an extension
   that you can install from a release, open next to Gmail and use on your own emails.
-- **The privacy promise held, even when a shortcut was easier.** `PREFER_ON_DEVICE` would have
-  been one line. I kept every email on the device and made the cloud a step that only you can
-  start, after you see exactly what will be sent.
 - **It catches phishing.** In my test set it found 22 of 23 phishing emails, with only 2 false
   alarms on 30 real ones. One of the phishing emails was my own phishing simulation, with a
   `googIe` link that looks like the real thing.
-- **Not giving up on the slow model load.** For days, the first check after a Chrome restart took
-  minutes, and every theory turned out wrong. I kept measuring until a Chrome trace showed the
-  real cause, deep in the graphics driver.
 - **Made for everyone, not only for IT people.** The panel explains each red flag in plain words,
   in six languages, without terms like SPF or DKIM. You should not need to work in IT security
   to understand why an email is dangerous.
-- **My own logo.** I designed the smiling koi in the house myself, glitter and diamond teeth
-  included.
+- **My own logo.** I designed the smiling koi in the house myself.
 - **Built the way a team would build it.** Every change had a plan, its own branch, a review and
   a pull request, and 1,263 automated tests check the code on every change.
 
@@ -164,7 +154,14 @@ true for you.
 
 ## What's next
 
-NOTE: Yours to write.
+- **Chrome Web Store.** Today you load PhishLocal in developer mode. A store release would make
+  it a one-click install for everyone.
+- **More mail apps.** Gmail is checked automatically, other mail apps only by pasting. Outlook on
+  the web would be next.
+- **Attachments and QR codes.** PhishLocal checks the text, the links and the sender. It does not
+  look into attachments or images yet, and phishing hides there more and more.
+- **Native speakers for the translations.** The panel speaks six languages, but no native speaker
+  has checked the texts for some languages yet.
 
 ## Built during the hackathon
 
