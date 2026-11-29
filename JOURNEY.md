@@ -1299,3 +1299,9 @@ _To fill in near the submission._
 - First sign that the keep-alive works: with the build of `main`, after about 10 minutes away
   from the PC, the next Gmail email was checked without loading the model again (without the
   keep-alive, Chrome unloads it after 5 minutes). One observation, not a measurement.
+- Released 0.1.3: the zip from the draft release, tested in Chrome (version 0.1.3, harmless
+  sample "Looks safe" with a confirmed sender, the data preview of the deep check, no glitch
+  while resizing), then published as the latest release.
+- Devpost description drafted in `docs/devpost.md`, one block per form field, from the README,
+  the test results and this file. Inspiration, Accomplishments and What's next stay Ricardo's to
+  write or rewrite.
