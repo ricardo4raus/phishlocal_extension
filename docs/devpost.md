@@ -1,7 +1,7 @@
-# PhishLocal – Devpost draft
+# PhishLocal: Devpost draft
 
 One block per Devpost field. Copy the text between the lines. Lines starting with "NOTE" are for
-Ricardo only; do not paste them.
+Ricardo only. Do not paste them.
 
 ---
 
@@ -11,9 +11,9 @@ PhishLocal
 
 ## Elevator pitch (max 200 characters)
 
-Phishing checks that never read your email in the cloud: Gemini Nano judges every email in Chrome and explains each red flag. The cloud is optional, only after a privacy filter.
+Check for phishing locally on your machine and keep emails private from the cloud: Gemini Nano judges every email in Chrome and explains each red flag. Check in the cloud only on demand.
 
-NOTE: 177 characters.
+NOTE: 186 characters.
 
 ## Built with
 
@@ -34,19 +34,9 @@ NOTE: YouTube link after the upload (public, at most 3 minutes, English).
 
 ## Inspiration
 
-NOTE: Written from your planning notes in JOURNEY.md. Rewrite it in your own words, and add your
-own experience with phishing if you want. I left out your place of work and city (contest rule:
-no personal data in the submission).
+Phishing is a very common threat in IT security. Many phishing checkers send your entire email and its content to a server. That can be very useful for running deeper checks, but does not keep your confidential emails private on your device.
 
-Phishing is one of the most common threats I see working in IT security. Most phishing checkers
-solve it by sending your email, or its links, to a server. But email is private: sending every
-email to a cloud AI to check it defeats the purpose.
-
-Chrome now ships Gemini Nano on the device, and Firebase AI Logic can run a prompt on the device
-first and use the cloud only when needed. That made a different checker possible: one that keeps
-your email in your browser, works offline, and still explains what it found. Switzerland, where I
-live, has four national languages, so a checker that understands only English was not enough.
-That is where the name comes from: PhishLocal.
+Since Chrome now ships Gemini Nano to run on the client device, and Firebase AI Logic can run a prompt on the device first and use the cloud only when needed, new possibilities open. Run a local check, which stays on the device for maximum privacy and also in case of a bad internet connection. Then combine that new on-device solution with the server-side check solution and add support for multiple different languages. And there you have my idea. The name PhishLocal comes from that: a phishing checker that primarily runs locally.
 
 ## What it does
 
@@ -56,22 +46,20 @@ PhishLocal is a Chrome extension with a side panel.
   read in the browser: sender, subject, text, every link with its real target, and the sender
   checks (SPF, DKIM, DMARC, Reply-To) from Gmail's own "Show original" page. Close the panel and
   nothing is read.
-- **Works with any other mail app** too: paste an email or its raw source. Five made-up sample
-  emails let you try it without phishing at hand, including a forged sender and an email that
-  tries to talk the AI into "safe".
-- **Rule checks without AI**, in milliseconds: link text that names another domain than the real
+- **Works with any other mail app too**: paste an email or its raw source into the panel. Five made-up sample
+  emails let you try it without having any phishing available at hand, including a forged sender and an email that
+  tries to manipulate the AI into calling it "safe".
+- **Rule checks without AI, in milliseconds**: Link text that names another domain than the real
   target, lookalike domains (`paypa1.com`), a sender name that claims another brand, forged
   senders, invisible characters and lookalike letters, and pressure phrases in six languages.
-- **An AI verdict on the device:** Gemini Nano rates the email safe, suspicious or dangerous, with
-  its reasons and one piece of advice. The email never leaves the browser.
-- **Explains every red flag in plain words**, in English, German, French, Spanish, Italian or
-  Portuguese, whatever language the email is in.
+- **An AI verdict on the device:** Gemini Nano rates the email safe, suspicious or dangerous, with its reasons and a piece of advice. The email never leaves the local browser.
+- **Explains every red flag in plain words**, in English, German, French, Spanish, Italian or Portuguese, whatever language the email is in.
 - **An optional deep check in the cloud.** Only on request, and only after a privacy filter on the
   device removed email addresses, phone and account numbers, IBANs and link paths (at level
-  "High" also people's names, found by Gemini Nano). The panel shows exactly what will be sent;
-  only a click on "Send to the cloud" sends it, once per email.
+  "High" also people's names, found by Gemini Nano). The panel shows exactly what will be sent.
+  Only a click on "Send to the cloud" sends it.
 
-## How we built it
+## How it is built
 
 **Hybrid AI with Firebase AI Logic.** Every prompt goes through the Firebase AI Logic SDK
 (`firebase/ai`):
@@ -82,15 +70,15 @@ PhishLocal is a Chrome extension with a side panel.
 | Finding names (privacy level High) | Gemini Nano, on the device | `ONLY_ON_DEVICE`, JSON schema constraint                         |
 | Deep check, with consent           | Gemini in the cloud        | Gemini Developer API, `systemInstruction`, JSON schema           |
 
-We chose `ONLY_ON_DEVICE` over `PREFER_ON_DEVICE` for real emails on purpose:
-`PREFER_ON_DEVICE` falls back to the cloud silently, and that would send an email without
-consent. The cloud is a separate, explicit step instead.
+I chose `ONLY_ON_DEVICE` over `PREFER_ON_DEVICE` for real emails on purpose.
+`PREFER_ON_DEVICE` falls back to the cloud silently, and that would send your email without your
+consent. So the cloud check is a separate step that only you can start.
 
 **The rest of Firebase:**
 
 - **App Check** protects the cloud calls. A browser extension has no attestation provider
   (reCAPTCHA would load remote code, which Manifest V3 forbids), so a `CustomProvider` gets its
-  tokens from our own token server: a **Cloud Function** for **anonymous Firebase Auth** users,
+  tokens from PhishLocal's own token server: a **Cloud Function** for **anonymous Firebase Auth** users,
   with daily limits per user, per IP address (stored only as a keyed hash) and for everyone in
   **Firestore**. It is asked only after the click on "Send to the cloud" and never sees email
   content.
@@ -101,7 +89,7 @@ consent. The cloud is a separate, explicit step instead.
 
 - **Prompt injection:** the email reaches the model only as escaped data between random markers,
   the answer must match a JSON schema, and the rule checks are the verdict's lower limit. An email
-  that talks the AI into "safe" still shows at least what the rules found.
+  that manipulates the AI into calling it "safe" still shows at least what the rules found.
 - **No remote code and no HTML from emails:** everything, including the Firebase SDK, is bundled.
   Email content is shown only as text, and pasted HTML is parsed with parse5, which never loads a
   tracking pixel.
@@ -116,16 +104,16 @@ the whole side panel. On a set of 53 real and phishing emails in six languages, 
 22 of 23 phishing emails, with 2 false alarms on 30 real ones and a median AI time of 4.5 s.
 PhishLocal was tuned on the same set, so these numbers are optimistic for new emails.
 
-## Challenges we ran into
+## Challenges I ran into
 
 - **A model load that took minutes.** After a Chrome restart, the first check sometimes waited
   2 to 9 minutes while Chrome sat idle. Sampling CPU, GPU and memory ruled out every hardware
   theory, and a Chrome trace finally found it: not the weights (2.5 s), but GPU compute pipelines
-  that the graphics driver compiles on the first run. It is outside the extension, so the panel
-  shows the rule checks meanwhile, never a false "safe", and keeps the model loaded while it is
-  open.
+  that the graphics driver compiles on the first run. The cause is outside the extension. So the
+  panel shows the rule checks in the meantime, never a false "safe", and keeps the model loaded
+  while it is open.
 - **"On device only" was not a guarantee.** Without Chrome's Prompt API, the SDK quietly uses the
-  cloud even in `ONLY_ON_DEVICE` mode. Our own guard checks for it before every check, and a test
+  cloud even in `ONLY_ON_DEVICE` mode. PhishLocal's own guard checks for it before every check, and a test
   through the SDK's browser build proves that no email reaches the network without consent.
 - **App Check in a browser extension.** The usual providers are for websites and mobile apps. A
   small token server with anonymous sign-in and daily limits was the way to ship a public build
@@ -137,22 +125,26 @@ PhishLocal was tuned on the same set, so these numbers are optimistic for new em
 - **A privacy filter that leaked.** Hand-written tests passed, but monkey tests at scale found two
   leaks in text that had been cut before the filter saw it (half an address, half an IBAN).
 
-## Accomplishments that we're proud of
+## Accomplishments that I'm proud of
 
-NOTE: Yours to write. Facts you could pick from: every email checked on the device, nothing sent
-without consent; the cloud deep check shows the exact data before sending; 22 of 23 phishing
-emails found in the test set; six languages; the model-load cause found with a Chrome trace;
-1,263 tests.
+NOTE: Yours to write. Facts you could pick from:
 
-## What we learned
+- NOTE: every email checked on the device, nothing sent without consent
+- NOTE: the cloud deep check shows the exact data before sending
+- NOTE: 22 of 23 phishing emails found in the test set
+- NOTE: six languages
+- NOTE: the model-load cause found with a Chrome trace
+- NOTE: 1,263 tests
+
+## What I learned
 
 - **Hybrid AI needs a privacy design, not only a fallback.** A silent cloud fallback is
-  convenient, but for private data the switch to the cloud has to be the user's decision.
-- **Let a small model point, not write.** Gemini Nano only lists the names it sees; our code
+  convenient, but for private data the switch to the cloud has to be your own decision.
+- **Let a small model point, not write.** Gemini Nano only lists the names it sees. PhishLocal's code
   removes only strings that are really in the email. A prompt injection can make it miss a name,
-  but never add anything to what leaves the device, and the user sees the data before it goes.
+  but never add anything to what leaves the device. And you see the data before it is sent.
 - **Keep the AI's output inside hard limits.** Escaping alone does not stop prompt injection.
-  What protects the user is outside the model: rules as a lower limit, a strict JSON schema and
+  What protects you is outside the model: rules as a lower limit, a strict JSON schema and
   no tools.
 - **Measure before fixing.** Sampling Chrome every 5 seconds showed that a minutes-long wait was Chrome
   idling, not loading, and ruled out every hardware theory at once.
@@ -183,10 +175,10 @@ No Firebase project and no build needed.
    AI", click "Download now" (Gemini Nano, about 4 GB, once).
 4. Open an email in Gmail on the web, or open "Check another email" at the bottom of the panel and
    load one of the made-up samples.
-5. Optional: "Deep check in the cloud…" shows what will be sent; only "Send to the cloud" sends
+5. Optional: "Deep check in the cloud…" shows what will be sent. Only "Send to the cloud" sends
    it.
 
 Requirements (Chrome's, for Gemini Nano): Chrome 139 or newer on Windows 10/11, macOS 13+, Linux
 or a Chromebook Plus, with a GPU with more than 4 GB of video memory or 16 GB of RAM, and 22 GB of
-free disk space. The first model load after a Chrome restart can take a few minutes; the rule
-checks show meanwhile. Full instructions: README, "Try it (for judges)".
+free disk space. The first model load after a Chrome restart can take a few minutes. The rule
+checks show in the meantime. Full instructions: README, "Try it (for judges)".
