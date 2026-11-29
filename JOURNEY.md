@@ -47,7 +47,7 @@ _Current state, updated as features land._
 - "Check another email" (a fold at the bottom, opened by "Paste an email" on the empty state) is
   the fallback for other mail apps: paste an email (optionally with sender and subject) and the
   panel shows its text and links, including the real target behind each link text. Five made-up
-  sample emails load with one click in development and judges builds only.
+  sample emails load with one click, in every build.
 - Rule checks (no AI, on-device, in milliseconds) list red flags for every email read or pasted:
   links that run code or hide their target, link text that names a different domain than the
   real target (also behind forwarding links such as `google.com/url?q=…`), lookalike domains
@@ -189,6 +189,13 @@ _Current state, updated as features land._
   showed its cost: it also hid 5 of 23 phishing emails, because attackers' own domains pass
   DMARC too. Removing it would have brought back 21 false alarms; narrowing it to senders whose
   links stay with them kept almost all of its benefit.
+- **A demo video from a real inbox:** the Gmail part showed the inbox, the account in the tab title
+  and the sender's address in two places. Pixelating fixed areas worked, but a frame-by-frame check
+  found the moment the panel scrolled and the address slid out from under the pixelation. The clip
+  now ends before that point.
+- **Narration in a second language:** the first own recording sounded hesitant, and re-recording
+  single lines helped only a little. A clone of Ricardo's own voice (ElevenLabs) now reads the
+  script fluently; the submission says so.
 
 ## What we learned
 
@@ -368,18 +375,47 @@ dmarc=pass`. Only the topmost one, which the receiving server adds last, can be 
   instead of minutes of model load and a full run.
 - A confirmed sender is only as trustworthy as the domain: from a free email provider, anyone is
   a confirmed sender, so company-based exceptions must never apply to gmail.com and the like.
+- A blur over a fixed area only protects what stays still: check every frame, and cut the clip
+  before the content moves.
+- Look at a thumbnail at the size people will see it: at Devpost's card size (about 360 px) the
+  full panel was unreadable, a cropped and zoomed part of it was not.
+- A local speech recognizer is a good proofreader for a voice track: it found a misread word, a
+  false start and the line order in the final mix, without the audio leaving the computer.
+- Let the narration set the pace of a demo video: a scene that shows the click before its
+  sentence feels out of sync, even when the footage is right.
+- Read the full contest rules, not a summary: the rules on personal data in the repository,
+  third-party logos in the video and commits after the deadline were only in the full text.
 
 ## Accomplishments we're proud of
 
-_To fill in as the project progresses._
+_Ricardo's own words from the submitted Devpost text, after the two early entries._
 
 - Go/no-go passed on day 1: Gemini Nano runs on the dev machine, warm prompts answer in about 1 s.
 - First hybrid prompt: the same phishing sample was answered on-device and in the cloud, and both
   flagged the lookalike domain.
+- A real product, not only a demo. In about two weeks, I went from an idea to an extension that
+  you can install from a release, open next to Gmail and use on your own emails.
+- It catches phishing. In my test set it found 22 of 23 phishing emails, with only 2 false alarms
+  on 30 real ones. One of the phishing emails was my own phishing simulation, with a `googIe` link
+  that looks like the real thing.
+- Made for everyone, not only for IT people. The panel explains each red flag in plain words, in
+  six languages, without terms like SPF or DKIM.
+- My own logo. I designed the smiling koi in the house myself.
+- Built the way a team would build it. Every change had a plan, its own branch, a review and a
+  pull request, and more than 1,200 automated tests check the code on every change.
 
 ## What's next
 
-_To fill in near the submission._
+_Ricardo's own words from the submitted Devpost text._
+
+- Chrome Web Store, so PhishLocal is a one-click install instead of developer mode.
+- More mail apps: Outlook on the web would be next.
+- Attachments and QR codes, where phishing hides more and more.
+- Native speakers for the translations (only German is checked so far).
+- A better interface: test the panel with people who are not IT experts, and show the warning
+  directly in the email in Gmail, not only in the side panel.
+- Getting the AI loaded and ready faster: test the load time on other computers, share the
+  findings with the Chrome team and keep the AI ready while Chrome is in the background.
 
 ## Daily log
 
@@ -1331,3 +1367,17 @@ _To fill in near the submission._
 - Last edits to the Devpost text before the deadline: a short scenario ("Picture this"), who
   PhishLocal is for, and why it splits hybrid inference into two explicit steps instead of
   using `PREFER_ON_DEVICE`. `docs/devpost.md` now matches the submitted text.
+- Video, in more detail: the first edit had no sound; then Ricardo's own recording was cleaned
+  (noise, clicks, level), cut by the word timestamps of a local speech recognizer and placed scene
+  by scene. It still sounded hesitant, so the final version uses his cloned voice, one file per
+  scene. Two rounds of feedback: calmer pacing (scenes at least 5.5 s, softer cuts), and the
+  "Send to the cloud" scene starts later so the click falls on "Only this click sends it".
+- Devpost media: six gallery images with captions, a 16:9 YouTube thumbnail, the channel's
+  profile picture and banner (all outside the repo). Billing checked for the judging: 4 CHF of
+  Gemini credit, Blaze plan, active billing account, costs so far below one cent a day.
+
+### Mon 30 Nov 2026
+
+- Two more points under "What's next" in the submission (a better interface, and getting the AI
+  ready faster); `docs/devpost.md` matches the submitted text. Last merge before the deadline:
+  from here on nothing goes to `main` until judging ends on 16 Dec.
