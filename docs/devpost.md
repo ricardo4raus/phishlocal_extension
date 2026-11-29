@@ -184,6 +184,14 @@ PhishLocal was tuned on the same set, so these numbers are optimistic for new em
   look into attachments or images yet, and phishing hides there more and more.
 - **Native speakers for the translations.** The panel speaks six languages, but only the German
   texts have been checked by a native speaker yet.
+- **A better interface.** I want to test the panel with people who are not IT experts and improve
+  it from what I learn. For example, show the warning directly in the email in Gmail, not only in
+  the side panel, so you see it even when the panel is closed.
+- **Getting the AI loaded and ready faster.** Right now the first start of Gemini Nano after a
+  Chrome restart can take a few minutes on some computers, and when Chrome runs in the background,
+  it can unload the model again. That is annoying when you just want to check an email. I want to
+  test this on other computers, share what I found with the Chrome team and keep the AI ready in
+  the background, so the panel always tells you honestly when it is ready to check.
 
 ## Built during the hackathon
 
