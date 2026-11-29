@@ -26,7 +26,7 @@ typescript, chrome-extension, gemini-nano, chrome-prompt-api, firebase-ai-logic,
 
 ## Video demo link
 
-NOTE: YouTube link after the upload (public, at most 3 minutes, English).
+https://youtu.be/i5VHoGCjkoI
 
 ---
 
@@ -169,7 +169,8 @@ Everything was built during the submission period: the first commit is from 14 N
 git history shows every step. There is no code from before the hackathon. I wrote PhishLocal with
 Claude Code as an AI coding assistant: each task started with a short plan, then small commits on
 a branch, a pull request with a review and a merge commit. The full story, with every challenge,
-is in `JOURNEY.md` in the repo.
+is in `JOURNEY.md` in the repo. The narration of the demo video is my own voice, generated with
+ElevenLabs, because English is not my first language.
 
 ---
 

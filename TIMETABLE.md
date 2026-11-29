@@ -90,8 +90,10 @@ Mark a task `[x]` as soon as it is done. Keep this file in sync with reality.
       with the AI check, the consent flow and judge testing instructions)
       (done Sat 28.11: judges' instructions in PR #43; how it works, the Firebase AI Logic
       table, test results, known limits and how it was built added)
-- [ ] Sat 28.11. – Demo video (max 3 min, English, public on YouTube, app running in Chrome;
+- [x] Sat 28.11. – Demo video (max 3 min, English, public on YouTube, app running in Chrome;
       warm up the model before recording); Devpost description; thumbnail (3:2)
+      (done Sun 29.11: video https://youtu.be/i5VHoGCjkoI, 2:17; description in
+      `docs/devpost.md`; thumbnail in `design/devpost-thumbnail.png`)
 - [ ] Sun 29.11. – Submit on Devpost, double-check every requirement
 - [ ] Mon 30.11. – Buffer day only. Deadline 23:00 Swiss time.
 
@@ -109,5 +111,5 @@ Mark a task `[x]` as soon as it is done. Keep this file in sync with reality.
       assistants and any pre-existing code
 - [ ] Testing instructions: how judges install the extension and set up Firebase
 - [ ] Submission form: platform Web (Chrome) selected
-- [ ] Demo video ≤ 3 min, public on YouTube, English or English subtitles
+- [x] Demo video ≤ 3 min, public on YouTube, English or English subtitles
 - [ ] Project free of charge, all materials in English

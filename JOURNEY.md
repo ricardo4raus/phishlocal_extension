@@ -1315,3 +1315,9 @@ _To fill in near the submission._
   Devpost's card size, rendered from HTML with headless Chrome.
 - Demo video script (`docs/demo-video.md`): eight scenes in under 3 minutes, and what to prepare,
   above all a Gmail inbox without private emails on screen and the panel set to English.
+- Demo video: Ricardo recorded the panel and a Gmail check (with a made-up phishing email from a
+  second account); the edit (ffmpeg, scene by scene) crops to the panel, zooms in, adds captions
+  and pixelates everything personal in the Gmail part, checked frame by frame. A local speech
+  recognizer (faster-whisper, outside the repo) checked the narration. The voice is Ricardo's own,
+  cloned with ElevenLabs, because English is not his first language. 2:17, public on YouTube:
+  https://youtu.be/i5VHoGCjkoI
