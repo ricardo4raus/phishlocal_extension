@@ -50,7 +50,7 @@ PhishLocal is a Chrome extension with a side panel.
   emails let you try it without having any phishing available at hand, including a forged sender and an email that
   tries to manipulate the AI into calling it "safe".
 - **Rule checks without AI, in milliseconds**: Link text that names another domain than the real
-  target, lookalike domains (`paypa1.com`), a sender name that claims another brand, forged
+  target, lookalike domains (`lumora-bank-verify.example`), a sender name that claims another brand, forged
   senders, invisible characters and lookalike letters, and pressure phrases in six languages.
 - **An AI verdict on the device:** Gemini Nano rates the email safe, suspicious or dangerous, with its reasons and a piece of advice. The email never leaves the local browser.
 - **Explains every red flag in plain words**, in English, German, French, Spanish, Italian or Portuguese, whatever language the email is in.
