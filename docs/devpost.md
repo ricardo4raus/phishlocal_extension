@@ -7,7 +7,7 @@ Ricardo only. Do not paste them.
 
 ## Project name
 
-PhishLocal
+PhishLocal: Private & Offline Phishing Check with AI
 
 ## Elevator pitch (max 200 characters)
 
@@ -38,6 +38,20 @@ Phishing is a very common threat in IT security. Many phishing checkers send you
 
 Since Chrome now ships Gemini Nano to run on the client device, and Firebase AI Logic can run a prompt on the device first and use the cloud only when needed, new possibilities open. Run a local check, which stays on the device for maximum privacy and also in case of a bad internet connection. Then combine that new on-device solution with the server-side check solution and add support for multiple different languages. And there you have my idea. The name PhishLocal comes from that: a phishing checker that primarily runs locally.
 
+## Picture this
+
+You open an email from your bank: your account is locked, confirm your identity within 24 hours.
+The name looks right, the text sounds official. While you read it, PhishLocal has already checked
+it: the link says lumorabank.example but goes to lumora-bank-verify.example, the sender is not
+confirmed, and the email puts you under time pressure. The panel turns red and tells you in plain
+words what is wrong and what to do. Your email never left your computer for that.
+
+## Who it is for
+
+People who are not IT experts and cannot judge a link or a sender address by themselves. And people
+who handle confidential emails, like lawyers, doctors or companies, who should never paste them
+into an online checker. PhishLocal works for both, in six languages.
+
 ## What it does
 
 PhishLocal is a Chrome extension with a side panel.
@@ -59,7 +73,7 @@ PhishLocal is a Chrome extension with a side panel.
   "High" also people's names, found by Gemini Nano). The panel shows exactly what will be sent.
   Only a click on "Send to the cloud" sends it.
 
-## How it is built
+## How it was built
 
 **Hybrid AI with Firebase AI Logic.** Every prompt goes through the Firebase AI Logic SDK
 (`firebase/ai`):
@@ -70,9 +84,17 @@ PhishLocal is a Chrome extension with a side panel.
 | Finding names (privacy level High) | Gemini Nano, on the device | `ONLY_ON_DEVICE`, JSON schema constraint                         |
 | Deep check, with consent           | Gemini in the cloud        | Gemini Developer API, `systemInstruction`, JSON schema           |
 
-I chose `ONLY_ON_DEVICE` over `PREFER_ON_DEVICE` for real emails on purpose.
-`PREFER_ON_DEVICE` falls back to the cloud silently, and that would send your email without your
-consent. So the cloud check is a separate step that only you can start.
+**Why PhishLocal does not use the usual hybrid mode.** Firebase AI Logic offers
+`PREFER_ON_DEVICE`: the prompt runs on the device when the model is there, and falls back to the
+cloud automatically when it is not. For most apps that is the right choice. For email it is not,
+because the fallback happens silently. If Gemini Nano is missing or still loading, a private email
+would go to a server without the user ever noticing. That would break the one promise PhishLocal
+makes.
+
+So PhishLocal splits hybrid inference into two explicit steps. Every email is checked with
+`ONLY_ON_DEVICE`, and the cloud check is a separate call through the same SDK that only the user
+can start, after seeing exactly what will be sent. It is still hybrid AI, but the switch to the
+cloud is the user's decision, not the SDK's.
 
 **The rest of Firebase:**
 
@@ -152,7 +174,7 @@ PhishLocal was tuned on the same set, so these numbers are optimistic for new em
 - **Measure before fixing.** Sampling Chrome every 5 seconds showed that a minutes-long wait was Chrome
   idling, not loading, and ruled out every hardware theory at once.
 
-## What's next
+## What's next for PhishLocal: Private & Offline Phishing Check with AI
 
 - **Chrome Web Store.** Today you load PhishLocal in developer mode. A store release would make
   it a one-click install for everyone.

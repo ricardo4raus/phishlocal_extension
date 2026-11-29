@@ -1328,3 +1328,6 @@ _To fill in near the submission._
   `docs/devpost.md` (with a made-up lookalike domain instead of a real brand's), six gallery images
   in 3:2 (four of them screenshots from the recordings, plus the thumbnail and a "How it works"
   diagram), the video, the release as the test build and the testing instructions.
+- Last edits to the Devpost text before the deadline: a short scenario ("Picture this"), who
+  PhishLocal is for, and why it splits hybrid inference into two explicit steps instead of
+  using `PREFER_ON_DEVICE`. `docs/devpost.md` now matches the submitted text.
